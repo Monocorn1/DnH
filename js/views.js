@@ -6,9 +6,7 @@ const views = {
    return `<div class="box mbox"><div class="row"><button class="p" data-a="newNote">New note</button><button data-a="newNoteF">New folder</button></div>`
    + box("note-unassigned","Unassigned",n=>!known.has(n.folder)) + D.noteFolders.map((f,k)=>box(f.id,f.name||"Folder",n=>n.folder===f.id,`<button data-a="openFolder" data-i="${k}">Edit folder</button>`)).join("") + `</div>`
    + (draft?.l=="notes" ? noteView("new") : "") + (draft?.l=="noteFolders" ? fView("noteFolders") : ""); },
- Players: () => `<button class="p" data-a="newP">Add PC</button><div class="cards">` + D.pcs.map((p,i) =>
-   `<button class="card pl" data-a="openP" data-i="${i}">${p.img?`<img src="${esc(p.img)}" alt="">`:`<span class="noimg">No portrait</span>`}<b>${esc(p.name||"New character")}</b><span>${esc(p.cls||"")}</span><span>AC ${esc(p.ac||"–")} · HP ${esc(p.hp||"–")}</span></button>`).join("")
-   + `</div>` + (draft?.l=="pcs" ? pcView(draft.item, "new") : ""),
+ Players: () => partyTab(),
  NPCs: () => `<div class="box mbox"><div class="row"><button class="p" data-a="newN">Add NPC</button><button data-a="newNF">New folder</button></div>${bigBad()}<hr>${unassigned("npcs",D.npcFolders,ncard)}${D.npcFolders.map((f,n)=>{
    const inside=D.npcs.map((x,i)=>x.folder===f.id?ncard(x,i):"").join("");
    return `<details class="folder" data-f="${esc(f.id)}" ${openF.has(f.id)?"open":""}><summary>${esc(f.name||"Folder")} (${D.npcs.filter(x=>x.folder===f.id).length})<button data-a="openFolder" data-i="${n}">Edit folder</button></summary>${inside?`<div class="cards mon">${inside}</div>`:"<p>This folder is empty.</p>"}</details>`; }).join("")}</div>`
@@ -38,7 +36,7 @@ document.addEventListener("click", e => {
 const BIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>`;
 function trashes(root="#view"){
   document.querySelectorAll(root+" .cards .card:not(.add)").forEach(card => {
-    const l = card.matches(".cb") ? "enc" : card.matches(".pl") ? "pcs" : card.matches(".npc") ? "npcs" : "monsters";
+    const l = card.matches(".cb") ? "enc" : card.matches(".npc") ? "npcs" : "monsters";
     const i = +card.dataset.i, name = card.querySelector("b")?.textContent || "this card";
     const wrap=document.createElement("div"), bin=document.createElement("button");
     wrap.className="cwrap"; bin.type="button"; bin.className="trash"; bin.innerHTML=BIN;
@@ -64,10 +62,12 @@ const ICONS = {
   Encounters:"M14.500 3H21v6.500L9 21.500 2.500 15zM6 12l6 6M3 21l3-3",
   Dice:"M12 2l9 5v10l-9 5-9-5V7zM12 7l5 9H7z",
   Users:"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"};
+let beforeRender = () => {}, tabList = () => [...Object.keys(views).filter(t=>t!="Users"), ...(isAdmin ? ["Users"] : [])], tabNote = () => "", tabName = t => t;
 function render(){
-  $("nav").innerHTML = Object.keys(views).filter(t=>t!="Users" || isAdmin).map(t=>`<button data-t="${t}" aria-selected="${t==tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t]}"/></svg>${t}</button>`).join("");
+  beforeRender(); const tabs=tabList(); $(".drop").style.display = tabs.length ? "" : "none";
+  $("nav").innerHTML = tabs.map(t=>`<button data-t="${t}" aria-selected="${t==tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t]}"/></svg>${esc(tabName(t))}</button>`).join("");
   const html = views[tab]();
-  $(".burger b").textContent = tab;
+  $(".burger b").textContent = tab; $(".burger b").dataset.note = tabNote();
   $("#app").dataset.tab = tab;
   $("#view").innerHTML = tab=="NPCs" || tab=="Notes" || tab=="Encounters" ? html : `<div class="box">${html}</div>`;
   steppers();

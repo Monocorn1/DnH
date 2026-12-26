@@ -90,18 +90,6 @@ document.addEventListener("input", e => {
   if(k=="cr"){ delete draft.item.pb; const c=crInfo(el.value); box.querySelector(".crinfo").innerHTML=c?`${c.xp}<br>Proficiency ${c.pb}`:""; }
   if(k=="atk") el.closest(".ent").classList.toggle("plain", el.value=="none");
 });
-function closeDraft(){ const back=draft?.back; draft=null; render(); if(back) searchMonsters(true); }
-// Esc usred pisanja monstera prvo pita
-function escDraft(){
-  if(!(draft?.l=="monsters" && !draft.view && draft.dirty)){ closeDraft(); return; }
-  if(document.querySelector("dialog.ask")) return;
-  const box=document.createElement("dialog"); box.className="ask"; box.setAttribute("aria-label","Discard changes");
-  box.innerHTML=`<p>Discard your changes to this monster?</p><div class="row end"><button type="button" class="p" value="yes">Discard</button><button type="button" autofocus>Keep editing</button></div>`;
-  const shut=()=>{ box.close(); box.remove(); };
-  box.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; shut(); if(b.value=="yes") closeDraft(); });
-  box.addEventListener("keydown", e=>{ e.stopPropagation(); if(e.key=="Escape"){ e.preventDefault(); shut(); } });
-  document.body.append(box); box.showModal();
-}
 function rollEntry(el){
   const r=rollDmg(el.dataset.r), out=el.closest(".en").querySelector("output"), what=el.dataset.w; out.textContent="…";
   throwDice(r.dice, ()=>{ const v=what!="Damage" && r.dice[0].value, total=v ? v+(+el.dataset.r.slice(4)||0) : r.total; out.innerHTML=`${what}: <b class="total">${total}</b> <small>${esc(r.parts)}${v==20?" · natural 20":v==1?" · natural 1":""}</small>`; });

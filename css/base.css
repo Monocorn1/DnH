@@ -15,8 +15,7 @@ textarea{width:100%;min-height:200px;line-height:28px;background:repeating-linea
 .box{background:#f4e4bb99;border:4px double var(--line);padding:12px;margin:12px 0}
 .turn{border-color:var(--acc);background:#f8e3a8}.dead{opacity:.5;text-decoration:line-through}
 #res{font-size:72px;text-align:center;color:var(--acc)}[hidden]{display:none!important}
-.pc{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
-.pc img,.noimg{width:160px;height:200px;object-fit:cover;border:4px double var(--line);display:flex;align-items:center;justify-content:center}
+.noimg{width:160px;height:200px;object-fit:cover;border:4px double var(--line);display:flex;align-items:center;justify-content:center}
 .pick{display:block;width:160px;text-align:center;cursor:pointer;text-decoration:underline;position:relative}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.pick:focus-within{outline:2px solid var(--acc)}
 .stats{flex:1;min-width:220px;display:grid;gap:8px;align-content:start}
@@ -39,33 +38,13 @@ dialog::backdrop{background:#1a0e06bb}
 .cb.turn{box-shadow:0 0 0 3px var(--acc)}
 .card.cb{gap:4px;justify-content:flex-start}.card.cb>img,.card.cb>.noimg{width:64px;height:64px;aspect-ratio:1;font-size:28px}
 dialog{margin:auto}dialog .cb{margin:0}dialog:has(>.cb){width:min(360px,94vw)}
-.cards:has(.pl){grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.card.pl{gap:2px;padding:8px;font-size:16px;justify-content:flex-start}
-.card.pl img,.card.pl .noimg{width:72px;height:72px;aspect-ratio:1;font-size:12px;line-height:1.1}
-.pc img,.pc .noimg{width:110px;height:110px;text-align:center}.pick{width:110px}
-.pc>div:first-child{margin-inline:auto}
 .card.ses.npc{align-items:center;text-align:center}
 .row.end{justify-content:flex-end}.row.end .push{margin-left:auto}
 .cards.mon{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .mcard{display:flex;flex-direction:column;gap:6px}
 .mcard .card{min-height:130px;flex:1;padding:8px}
 .mcard .card b{margin:auto}.mcard .card span{align-self:flex-start;font-size:15px}
-dialog[aria-label="Character details"]{width:min(460px,94vw);padding:12px;font-size:15px}
-dialog[aria-label="Character details"] :is(input,button){padding:3px 7px}
-dialog[aria-label="Character details"] .pc{gap:10px;margin-bottom:8px}
-dialog[aria-label="Character details"] .pc img,dialog[aria-label="Character details"] .pc .noimg{width:80px;height:80px;font-size:13px}
-dialog[aria-label="Character details"] .pc .pick{width:88px;font-size:14px}
-dialog[aria-label="Character details"] .stats{min-width:200px;gap:4px}
-dialog[aria-label="Character details"] .stats label{grid-template-columns:90px 1fr}
-dialog[aria-label="Character details"] textarea{min-height:90px}
-dialog[aria-label="Character details"] h2{font-size:17px;margin:8px 0 4px}
-dialog[aria-label="Character details"] .row{margin:6px 0 0}
 .bs{margin-top:8px}.bs summary{cursor:pointer;font-weight:700;font-size:17px;border:1px solid var(--line);background:var(--card);padding:6px 8px}
-dialog[aria-label="Character details"] .bs textarea{min-height:140px;margin-top:6px}
-.portrait{display:block;position:relative;cursor:pointer}
-.portrait input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.portrait:hover{filter:brightness(.92)}.portrait:focus-within{outline:2px solid var(--acc)}
-.portrait .noimg{text-align:center}
 .cards.mon{grid-template-columns:repeat(auto-fill,110px);gap:8px}
 .mcard{gap:3px;font-size:15px}
 .mcard .card{min-height:78px;padding:5px;border-width:3px}

@@ -2,7 +2,6 @@
 html:not(.mobile) main{width:100%;max-width:1760px;min-height:calc(100vh - 24px);padding:28px clamp(24px,2.5vw,48px)}
 html:not(.mobile) h1{font-size:38px}
 html:not(.mobile) .cards.mon{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-html:not(.mobile) .cards:has(.pl){grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 html:not(.mobile) .cards.enc{grid-template-columns:repeat(auto-fill,130px)}
 html:not(.mobile) .note textarea{min-height:220px}
 html:not(.mobile) dialog.sheet{width:min(1160px,94vw)}

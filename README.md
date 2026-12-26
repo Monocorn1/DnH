@@ -3,33 +3,39 @@
 **Dungeons and Helpers** is a helper app for Dungeons & Dragons Dungeon Masters (DMs).
 It keeps sessions, notes, players, NPCs, encounters and dice rolls in one place.
 
-Version: **0.0.2**
+Version: **0.0.3**
 
 ## Features
 
 - **Sessions and Notes** with `@name` links to NPCs; notes can go in folders
-- **Players** with draggable character cards
+- **Players**: your players' characters, live through accounts or imported from files; add the party to a battle with one tap
+- **Player page**: several characters each with a sheet, combat, spells and slots, items and notes
 - **NPCs** in folders, including a permanent BigBad folder
 - **Monster list** from Open5e, by challenge rating or name search, which fills in the card for you (needs internet)
 - **Full monster stat blocks**: abilities, traits, actions, reactions and legendary actions, with click-to-roll attacks, damage and saving throws
 - **Encounters** with your own monsters, HP tracking and a turn order sorted by initiative
+- **Compendium** to look up spells, items and conditions (needs internet)
 - **Dice** from d4 to d20 with a 3D roll animation
 - Warm, rustic theme with a calligraphic font; desktop and mobile layout
 
 ## Run it
 
-Keep the folders together and open `index.html` in a browser. Data is saved in that browser only.
+Unzip and keep the folders together. The DM opens `index.html`, players open `player.html`.
+Without accounts everything is saved in that browser only. A player exports a character to a file on the
+Characters screen; the DM imports it on the Players tab. Importing a newer file of the same character updates it.
 
 ## Project structure
 
 ```
-index.html        page markup
+index.html        DM page
+player.html       player page
 css/base.css      layout and components
 css/theme.css     colors and fonts
 css/mobile.css    phone layout
 css/statblock.css monster stat block
 css/desktop.css   wide desktop layout
-js/config.js      Supabase settings
+css/sheet.css     character sheet, phone first
+js/config.js      address used in invite links; no server details
 js/core.js        helpers and saving
 js/templates.js   dialogs and cards
 js/statblock.js   monster stat block and editor
@@ -39,18 +45,40 @@ js/mentions.js    @name links to NPCs
 js/bestiary.js    monster list (Open5e)
 js/actions.js     button and form actions
 js/dragdrop.js    drag and drop
-js/ui.js          theme, layout, menu
-js/auth.js        login and admin approval
+js/layout.js      theme and desktop/mobile layout
+js/ui.js          menu
+js/sheet.js       character sheet
+js/combat.js      player combat tab and spell slots
+js/spells.js      player spells and slots
+js/party.js       players' characters in the DM app
+css/party.css
+js/compendium.js  DM search for spells, items and conditions
+css/compendium.css
+js/lookup.js      spell and item search (D&D 5e API, Open5e)
+js/items.js       player item list
+js/player.js      player page: characters and tabs
+js/auth.js        login, invites, approval and offline use
 ```
 
-## Accounts and hosting (optional)
+## Accounts (optional)
 
-To add login and admin approval, create a Supabase project and fill in `URL_` and `KEY` in `js/config.js`.
-Use only the publishable (anon) key. **Never commit a `secret` or `service_role` key.**
+Out of the box the app runs offline and knows no server. With your own [Supabase](https://supabase.com) project,
+players log in from their own devices and the DM sees their characters live.
 
-## Monster data
+1. In a new Supabase project, run `supabase/setup.sql` once in the SQL Editor.
+2. Under Authentication, add your own account and turn off "Confirm email". In the `profiles` table set
+   `is_admin` and `approved` to true for it.
+3. In the app, open the DM page, choose **Connect with a link**, then "I'm a DM with my own Supabase project",
+   and enter the project URL and the publishable key. They stay in your browser.
+4. On the **Users** tab, create an invite for each player and send the link privately. A link works for one
+   account and for 7 days. You still approve every player.
 
-The monster list uses the free [Open5e](https://open5e.com) API. It includes material from the System Reference
+Nobody can register without an invite; the database enforces it. Never use a secret key in the app, and never
+commit a server address or key to this repository.
+
+## Monster, spell and item data
+
+Monsters and items come from the free [Open5e](https://open5e.com) API, spells and conditions from the [D&D 5e API](https://www.dnd5eapi.co). It includes material from the System Reference
 Documents 5.1 and 5.2 by Wizards of the Coast LLC, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) and reformatted for this app.
 Under "All books", other publishers' monsters come under their own open licenses, listed on Open5e.

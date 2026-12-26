@@ -12,7 +12,7 @@
 .clean .card{background:var(--card)}
 .clean .card:hover{border-color:var(--acc)}
 .clean .turn,.clean .card.turn{border:2px solid var(--acc);background:var(--hover)}
-.clean .pc img,.clean .noimg,.clean .card img{border:1px solid var(--line)}
+.clean .noimg,.clean .card img{border:1px solid var(--line)}
 .clean dialog{background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0008}
 .clean dialog::backdrop{background:#0009}
 .clean hr{height:0;background:none;border-top:1px solid var(--line)}
