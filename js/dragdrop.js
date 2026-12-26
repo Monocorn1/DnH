@@ -1,14 +1,15 @@
 // drag cards: onto a folder, onto another card (to go before it), or out of a folder
 let dragM = null;
-const dragList = () => D[tab=="NPCs" ? "npcs" : "monsters"];
-const dropZone = e => dragM && e.target.closest?.(".mcard, .folder, .mbox");
+const dragList = () => D[{NPCs:"npcs",Notes:"notes"}[tab] || "monsters"];
+const dragAt = el => el.dataset.m ?? (el.matches(".note") ? el.dataset.n : undefined);
+const dropZone = e => dragM && e.target.closest?.(".mcard, .note, .folder, .mbox");
 const unmark = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
-document.addEventListener("dragstart", e => { const c=e.target.closest?.(".mcard"); if(!c) return; dragM=dragList()[c.dataset.m]; e.dataTransfer.setData("text/plain", dragM.name||""); e.dataTransfer.effectAllowed="move"; });
+document.addEventListener("dragstart", e => { const c=e.target.closest?.(".mcard") || e.target.closest?.(".note>summary[draggable]")?.parentNode; if(!c) return; dragM=dragList()[dragAt(c)]; e.dataTransfer.setData("text/plain", dragM.name||""); e.dataTransfer.effectAllowed="move"; });
 document.addEventListener("dragend", () => { dragM=null; unmark(); });
 document.addEventListener("dragover", e => { const z=dropZone(e); unmark(); if(z){ e.preventDefault(); z.classList.add("over"); } });
 document.addEventListener("drop", e => {
   const z=dropZone(e); if(!z) return; e.preventDefault();
-  const m=dragM, to=z.dataset.m!==undefined ? dragList()[z.dataset.m] : null; dragM=null;
+  const m=dragM, at=dragAt(z), to=at!==undefined ? dragList()[at] : null; dragM=null;
   if(to!==m){
     const f = to ? to.folder||"" : z.dataset.f||"";
     m.folder = f==="bigbad" ? (isBB(m) ? m.folder : "bb-minion") : f.endsWith("unassigned") ? "" : f;
@@ -20,7 +21,7 @@ document.addEventListener("drop", e => {
   render();
 });
 document.addEventListener("input", e => { if(e.target.dataset.note!==undefined){ pend.set(D[e.target.dataset.l][e.target.dataset.note], e.target.value); return; }
-  const {l,i,k,atk}=e.target.dataset; if(atk!==undefined){ draft.item.attacks[atk][k]=e.target.value; return; } if(l){ get(l,i)[k]=e.target.value; if(i!=="new") save(); } });
+  const {l,i,k,atk,list}=e.target.dataset; if(atk!==undefined){ draft.item[list][atk][k]=e.target.value; return; } if(l){ get(l,i)[k]=e.target.value; if(i!=="new") save(); } });
 
 // prevlačenje igrača: mišem odmah, prstom nakon kratkog držanja (da listanje i dalje radi)
 let pl=null, dragged=false;

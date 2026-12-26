@@ -1,0 +1,49 @@
+/* stat block na pergamentu: boje važe za sve unutar .paper */
+.paper,.clean .paper,.clean dialog.paper{color-scheme:light;--sheet:#f7eed7;--card:#fffaf0;--ink:#231a13;--line:#b8976b;--acc:#86230f;--on:#fff8ea;--hover:#eddcb7;--muted:#6b5745;--red:#7d2210;
+ color:var(--ink);background:radial-gradient(120% 60% at 0 0,#e9d3a066,#0000 60%),radial-gradient(120% 60% at 100% 100%,#e2c68c55,#0000 60%),var(--sheet);
+ font:15px/1.45 "Gill Sans","Gill Sans MT",Optima,Candara,"Noto Sans",sans-serif}
+.clean dialog.paper{border-color:var(--red)}
+dialog.sheet,.mobile dialog.sheet[aria-label]{width:min(960px,96vw);max-width:none;padding:18px 20px 0}
+.sheet:focus{outline:0}
+.sb{columns:2 320px;column-gap:26px;overflow-wrap:anywhere}
+.sb .stat,.sb .en{break-inside:avoid}
+.sb p{margin:0 0 8px;white-space:pre-line}
+.sb .stat p{margin:0 0 3px;color:var(--red)}
+.sb .stat .sub{color:var(--ink);font-style:italic}
+.clean .sb h2{margin:0;color:var(--red);font-size:30px;line-height:1.1;font-variant:small-caps;letter-spacing:.02em}
+.clean .paper h3{margin:14px 0 8px;padding-bottom:3px;border-bottom:1px solid var(--red);color:var(--red);font:400 22px/1.2 'Almendra',Georgia,serif;break-after:avoid}
+.tap{height:5px;margin:9px 0;background:var(--red);clip-path:polygon(0 0,100% 45%,100% 55%,0 100%)}
+.abil{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;color:var(--red)}
+.abil>*{display:flex;flex-direction:column;align-items:center;min-width:0}
+.abil .roll{font-size:13px;white-space:nowrap;padding:3px 0}.stat .en output{margin:4px 0 0;text-align:center}
+.chal{display:flex;flex-wrap:wrap;gap:2px 28px}
+.clean .roll{cursor:pointer;color:var(--red);text-decoration:underline dotted;text-underline-offset:3px}
+.clean .roll:hover{background:var(--hover);text-decoration-style:solid}
+.en output{display:block;margin:-4px 0 8px}.en output:empty{display:none}.en .total{font-size:20px;color:var(--acc)}
+/* dugmad su uvijek pri ruci na dnu dugačkog prozora */
+.sheet .foot{position:sticky;bottom:0;margin:10px -20px 0;padding:10px 20px;background:var(--sheet);border-top:1px solid var(--line);z-index:2}
+.sheet .foot .p{order:0}
+/* uređivanje */
+.edit .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 28px;align-items:start}
+.edit .f{display:grid;gap:1px;margin-bottom:7px;min-width:0}.edit .f b,.edit .abil b{color:var(--red);font-size:13px}
+.edit :is(input,select,textarea){width:100%;min-width:0;padding:5px 8px}
+.edit .big input{font:700 22px 'Almendra',Georgia,serif}
+.edit .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.edit .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.edit .abil input{text-align:center;padding:5px 2px}.edit .abil label{gap:1px}
+.edit textarea{min-height:0;background:var(--card);line-height:1.4;resize:vertical}
+.edit .crinfo{margin:auto 0 9px;font-size:13px;color:var(--muted)}
+.edit section>h3:first-child{margin-top:0}.edit section{margin-bottom:18px}
+.edit .ent{display:grid;grid-template-columns:repeat(6,1fr);gap:0 8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.edit .ent>.f{grid-column:span 3}.edit .ent>.f:nth-child(3){grid-column:span 2}.edit .ent>.f:nth-child(4){grid-column:span 4}.edit .ent>.dmgf.dmgf{grid-column:1/-1}
+.edit .ent.tr>.f,.edit .ent .full{grid-column:1/-1}
+.edit .plain .hitf{display:none}
+.edit .ent>button{justify-self:end;grid-column:1/-1;padding:3px 10px}
+/* borba: kontrole lijevo, stat block desno */
+.clean dialog.fight.fight{width:min(1000px,96vw);max-width:none;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.clean dialog.fight:not([open]){display:none}
+.fight>.cb{position:sticky;top:0}.fight>.cb .row{flex-wrap:wrap;justify-content:center}
+.fight>.paper{padding:16px 18px;border-radius:10px}
+.mobile dialog.fight.fight{grid-template-columns:minmax(0,1fr);width:min(410px,96vw)}.mobile .fight>.cb{position:static}
+.mobile dialog.sheet[aria-label]{width:min(420px,97vw);padding:14px 12px 0}.mobile .sheet .foot{margin-inline:-12px;padding-inline:12px}
+.mobile .abil{font-size:14px;gap:2px}
+@media(max-width:700px){.clean dialog.fight.fight{grid-template-columns:minmax(0,1fr)}.fight>.cb{position:static}}

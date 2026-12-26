@@ -50,18 +50,6 @@ dialog{margin:auto}dialog .cb{margin:0}dialog:has(>.cb){width:min(360px,94vw)}
 .mcard{display:flex;flex-direction:column;gap:6px}
 .mcard .card{min-height:130px;flex:1;padding:8px}
 .mcard .card b{margin:auto}.mcard .card span{align-self:flex-start;font-size:15px}
-.atk{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
-.atk label{display:grid;font-weight:700;font-size:15px}.atk input{width:100%;min-width:0}
-.atk label:nth-child(4){grid-column:1/3}.hit{width:100%;text-align:left;border-top:1px solid var(--line);padding-top:6px}
-dialog[aria-label="Monster details"]{width:min(440px,94vw);padding:12px;font-size:15px}
-dialog[aria-label="Monster details"] :is(input,button){padding:3px 7px}
-dialog[aria-label="Monster details"] .stats{grid-template-columns:1fr 1fr 1fr;gap:6px}
-dialog[aria-label="Monster details"] .stats label{grid-template-columns:1fr;gap:0}
-dialog[aria-label="Monster details"] .stats label:first-child{grid-column:1/-1}
-dialog[aria-label="Monster details"] h2{font-size:18px;margin:8px 0 4px}
-dialog[aria-label="Monster details"] .atk{gap:4px 6px;padding-bottom:6px;margin-bottom:6px}
-dialog[aria-label="Monster details"] .atk label{font-size:13px}
-dialog[aria-label="Monster details"] .row{margin:6px 0 0}
 dialog[aria-label="Character details"]{width:min(460px,94vw);padding:12px;font-size:15px}
 dialog[aria-label="Character details"] :is(input,button){padding:3px 7px}
 dialog[aria-label="Character details"] .pc{gap:10px;margin-bottom:8px}
@@ -103,7 +91,6 @@ dialog[aria-label="Note"] .row input{flex:1;font-weight:700}
 .folder summary{cursor:pointer;padding:8px 0;font-weight:700;overflow-wrap:anywhere}
 .folder[open]{padding-bottom:10px}.folder[open]>summary{border-bottom:1px solid var(--line)}
 dialog[aria-label="Folder"]{width:min(420px,94vw)}dialog[aria-label="Folder"] .row input{flex:1}
-dialog[aria-label="Monster details"] .stats label:last-child{grid-column:1/-1}
 .mcard{cursor:grab}.mcard button{cursor:inherit}
 .over{outline:3px dashed var(--acc);outline-offset:2px}
 .mcard .card.npc{min-height:78px;justify-content:center;gap:1px}

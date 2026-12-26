@@ -3,7 +3,7 @@ const recovery = linkParams.get("type")=="recovery", linkError = linkParams.get(
 const sb = URL_ && KEY ? supabase.createClient(URL_, KEY) : null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const blank = () => ({npcFolders:[], folders:[], notes:[], sessions:[], pcs:[], npcs:[], monsters:[], enc:[], turn:0, round:1});
+const blank = () => ({npcFolders:[], noteFolders:[], folders:[], notes:[], sessions:[], pcs:[], npcs:[], monsters:[], enc:[], turn:0, round:1, fight:null});
 let D = blank(), user = null, tab = "Sessions", timer = null;
 const d = n => 1 + Math.floor(Math.random()*n);
 // iz teksta kao "1d6+2 piercing + 1d4 fire" vadi kocke i bonuse; null ako nema šta baciti
@@ -43,6 +43,7 @@ async function open_(u){
       Object.assign(D, data?.data);
     } else Object.assign(D, JSON.parse(localStorage.getItem("dmsto")));
   }catch(e){ $("#msg").textContent = "Loading failed: " + e.message + ". Refresh the page."; return; }
+  D.fight ??= D.enc.length>0 && (D.turn>0 || D.round>1); // borba započeta u starijoj verziji
   const old = D.notes.filter(n=>n.bb);
   if(old.length){ old.forEach(n => D.npcs.push({name:n.name, notes:n.notes, folder:"bb-"+n.bb})); D.notes = D.notes.filter(n=>!n.bb); save(); }
   $("#auth").hidden = true; $("#app").hidden = false; $("#msg").textContent = ""; render();

@@ -1,8 +1,11 @@
 const views = {
  Sessions: () => `<button class="p" data-a="newS">New session</button>` + (D.sessions.map((x,i)=>noteRow(x,i,"sessions")).join("") || `<p>No sessions yet.</p>`)
    + (draft?.l=="sessions" ? sView("new") : ""),
- Notes: () => { return `<button class="p" data-a="newNote">New note</button>` + (D.notes.map((n,i)=>noteRow(n,i)).join("") || `<p>No notes yet.</p>`)
-   + (draft?.l=="notes" ? noteView("new") : ""); },
+ Notes: () => { const rows = ok => D.notes.map((n,i)=>ok(n)?noteRow(n,i):"").join(""), known=new Set(D.noteFolders.map(f=>f.id));
+   const box = (key,name,ok,btn="") => { const inside=rows(ok); return `<details class="folder" data-f="${esc(key)}" ${openF.has(key)?"open":""}><summary>${esc(name)} (${D.notes.filter(ok).length})${btn}</summary>${inside||"<p>This folder is empty.</p>"}</details>`; };
+   return `<div class="box mbox"><div class="row"><button class="p" data-a="newNote">New note</button><button data-a="newNoteF">New folder</button></div>`
+   + box("note-unassigned","Unassigned",n=>!known.has(n.folder)) + D.noteFolders.map((f,k)=>box(f.id,f.name||"Folder",n=>n.folder===f.id,`<button data-a="openFolder" data-i="${k}">Edit folder</button>`)).join("") + `</div>`
+   + (draft?.l=="notes" ? noteView("new") : "") + (draft?.l=="noteFolders" ? fView("noteFolders") : ""); },
  Players: () => `<button class="p" data-a="newP">Add PC</button><div class="cards">` + D.pcs.map((p,i) =>
    `<button class="card pl" data-a="openP" data-i="${i}">${p.img?`<img src="${esc(p.img)}" alt="">`:`<span class="noimg">No portrait</span>`}<b>${esc(p.name||"New character")}</b><span>${esc(p.cls||"")}</span><span>AC ${esc(p.ac||"–")} · HP ${esc(p.hp||"–")}</span></button>`).join("")
    + `</div>` + (draft?.l=="pcs" ? pcView(draft.item, "new") : ""),
@@ -10,12 +13,10 @@ const views = {
    const inside=D.npcs.map((x,i)=>x.folder===f.id?ncard(x,i):"").join("");
    return `<details class="folder" data-f="${esc(f.id)}" ${openF.has(f.id)?"open":""}><summary>${esc(f.name||"Folder")} (${D.npcs.filter(x=>x.folder===f.id).length})<button data-a="openFolder" data-i="${n}">Edit folder</button></summary>${inside?`<div class="cards mon">${inside}</div>`:"<p>This folder is empty.</p>"}</details>`; }).join("")}</div>`
    + (draft?.l=="npcs" ? nView("new") : "") + (draft?.l=="npcFolders" ? fView("npcFolders") : ""),
- Encounters: () => `<div class="box"><div class="mbox"><h2>My monsters</h2><div class="row"><button class="p" data-a="newM">New monster</button><button data-a="newF">New folder</button></div>${unassigned("monsters",D.folders,mcard)}${D.folders.map((f,n)=>{
+ Encounters: () => `<div class="box split"><div class="mbox"><h2>My monsters</h2><div class="row"><button class="p" data-a="newM">New monster</button><button data-a="findM">Monster list</button><button data-a="newF">New folder</button></div>${unassigned("monsters",D.folders,mcard)}${D.folders.map((f,n)=>{
    const inside=D.monsters.map((m,i)=>m.folder===f.id?mcard(m,i):"").join("");
    return `<details class="folder" data-f="${esc(f.id)}" ${openF.has(f.id)?"open":""}><summary>${esc(f.name||"Folder")} (${D.monsters.filter(m=>m.folder===f.id).length})<button data-a="openFolder" data-i="${n}">Edit folder</button></summary>${inside?`<div class="cards mon">${inside}</div>`:"<p>This folder is empty.</p>"}</details>`; }).join("")}</div>${draft?.l=="monsters" ? mView("new") : ""}${draft?.l=="folders" ? fView("folders") : ""}
-   <hr><div class="row"><button data-a="addPCs">Add all players</button><button data-a="sort">Sort by initiative</button><button class="p" data-a="next">Next turn</button><b>Round ${D.round}</b><button data-a="clear">Clear</button></div>`
-   + (D.enc[D.turn] ? `<p>Current turn: <b>${esc(D.enc[D.turn].name)}</b></p>` : "")
-   + encGroup("Players", true) + encGroup("Monsters", false) + `</div>`
+   <hr><div class="battle">${battle()}</div></div>`
    + (draft?.l=="enc" ? cView("new") : ""),
  Users: () => usersView(),
  Dice: () => `<div class="row dc"><label>Count <input id="n" type="number" value="1" min="1" max="20"></label><label><input id="mod" type="number" value="0"> Modifier</label></div>
@@ -35,8 +36,8 @@ document.addEventListener("click", e => {
 });
 // kanta u gornjem desnom uglu svake kartice (dugme ne smije biti unutar dugmeta, pa ide pored)
 const BIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>`;
-function trashes(){
-  document.querySelectorAll("#view .cards .card:not(.add)").forEach(card => {
+function trashes(root="#view"){
+  document.querySelectorAll(root+" .cards .card:not(.add)").forEach(card => {
     const l = card.matches(".cb") ? "enc" : card.matches(".pl") ? "pcs" : card.matches(".npc") ? "npcs" : "monsters";
     const i = +card.dataset.i, name = card.querySelector("b")?.textContent || "this card";
     const wrap=document.createElement("div"), bin=document.createElement("button");
@@ -68,10 +69,11 @@ function render(){
   const html = views[tab]();
   $(".burger b").textContent = tab;
   $("#app").dataset.tab = tab;
-  $("#view").innerHTML = tab=="NPCs" || tab=="Encounters" ? html : `<div class="box">${html}</div>`;
+  $("#view").innerHTML = tab=="NPCs" || tab=="Notes" || tab=="Encounters" ? html : `<div class="box">${html}</div>`;
   steppers();
   trashes();
   mentions();
-  $("#view dialog")?.showModal();
+  const box=$("#view dialog"); box?.showModal();
+  if(box?.matches(".sheet:not(.edit)")){ box.focus(); box.scrollTop=0; } // pregled počinje od vrha
 }
 const add = (name,ac,hp,bonus,pc) => D.enc.push({name,ac,hp,max:hp,ini:pc?"":d(20)+bonus,bonus,cond:"",pc:!!pc});
