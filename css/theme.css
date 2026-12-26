@@ -1,0 +1,38 @@
+/* svi stilovi dijele izgled, a razlikuju se bojama */
+.clean{color-scheme:dark;--bg:#2a1b14;--sheet:#36241c;--card:#463024;--ink:#f0ded4;--line:#86604c;--acc:#ffba75;--on:#44240a;--hover:#583c2f;--muted:#d3bfb2;--die:#ffba75;--die-line:#44240a;--head:#86604c;--ui:'Almendra',Georgia,serif}
+.clean body{background:var(--bg);font:17px/1.45 var(--ui)}
+.clean main{background:var(--sheet);clip-path:none;border-radius:8px;box-shadow:0 8px 30px #0003;padding:32px}
+.clean h1,.clean h2,.clean nav button,.clean #res,.clean .bs summary,.clean .cb>.noimg{font-family:'Almendra',Georgia,serif;text-shadow:none}
+.clean h1{background:none;border-bottom:1px solid var(--head);padding-bottom:12px}
+.clean input,.clean textarea,.clean select,.clean button{border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:none}
+.clean button:hover{background-color:var(--hover)}
+.clean textarea{background:var(--card)}
+.clean button.p,.clean nav button[aria-selected=true],.clean button.p:hover,.clean nav button[aria-selected=true]:hover{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.clean .box,.clean .card,.clean .note,.clean .folder{border:1px solid var(--line);border-radius:10px;background:var(--sheet);box-shadow:none}
+.clean .card{background:var(--card)}
+.clean .card:hover{border-color:var(--acc)}
+.clean .turn,.clean .card.turn{border:2px solid var(--acc);background:var(--hover)}
+.clean .pc img,.clean .noimg,.clean .card img{border:1px solid var(--line)}
+.clean dialog{background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0008}
+.clean dialog::backdrop{background:#0009}
+.clean hr{height:0;background:none;border-top:1px solid var(--line)}
+.clean .die,.clean .die:hover{border:0;background:none;box-shadow:none}
+.clean .die polygon{fill:var(--die)}.clean .die polygon,.clean .die path{stroke:var(--die)}.clean .die path{stroke:var(--die-line)}
+.clean .steps button{border:0;background:var(--card)}
+.clean .steps button::before{border-color:var(--muted)}
+.clean ::placeholder{color:var(--muted)}
+.top{display:flex;justify-content:space-between;margin:-18px -18px 6px}
+.modes{display:flex;gap:6px}
+.modes button,.clean .modes button{width:36px;height:36px;padding:7px;display:flex;border-radius:8px;border:1px solid transparent;background:none}
+.clean .modes button:hover{background:var(--hover)}
+.modes button[aria-pressed=true],.clean .modes button[aria-pressed=true]{border-color:var(--acc);background:var(--card)}
+.modes svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.burger,.clean .burger{display:none}
+.dc{justify-content:space-between;flex-wrap:nowrap;margin-bottom:28px}#log{text-align:center;font-size:21px;line-height:1.6;color:var(--die,var(--acc))}.dc label{display:flex;align-items:center;gap:8px}.note summary small{font-weight:400;margin-left:6px}
+.row:has(>.die){justify-content:center}
+.folder.bigbad{border-width:2px;border-color:var(--acc)}
+.bigbad h2{font-size:17px;margin:10px 0 4px}
+.bigbad .zone,.clean .bigbad .zone{border:0;background:none;padding:0 0 8px;margin:0;box-shadow:none}
+.hit .row{margin:4px 0;gap:10px}.hit .total{font-size:22px;color:var(--acc)}
+.throw{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+.throw canvas{width:100%;height:100%;display:block}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="clean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeons and Helpers</title>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#36241c">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body><main>
+<div class="top"><div class="modes" role="group" aria-label="Layout"><button type="button" data-mode="desktop" title="Desktop" aria-label="Desktop layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13.5" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button type="button" data-mode="mobile" title="Mobile" aria-label="Mobile layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></button></div>
+</div>
+<h1>Dungeons and Helpers</h1>
+<form id="auth" class="box login" hidden>
+ <h2>Log in</h2>
+ <label>Email <input id="em" type="email" autocomplete="username" required></label>
+ <label>Password <input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+ <button class="p" id="in">Log in</button><button type="button" id="up">Create account</button><button type="button" class="link" id="forgot">Forgot password?</button>
+ <small>New accounts must be approved by the admin before they can be used.</small>
+</form>
+<form id="newpass" class="box login" hidden>
+ <h2>New password</h2>
+ <label>New password <input id="np" type="password" autocomplete="new-password" minlength="6" required></label>
+ <label>Repeat password <input id="np2" type="password" autocomplete="new-password" minlength="6" required></label>
+ <button class="p">Set password</button>
+</form>
+<div id="pending" class="box login" hidden>
+ <h2>Waiting for approval</h2>
+ <p>The account <b id="who"></b> has not been approved by the admin yet.</p>
+ <button type="button" class="p" id="again">Check again</button><button type="button" id="leave">Log out</button>
+</div>
+<p id="msg" role="status"></p>
+<div id="app" hidden>
+ <div class="drop">
+ <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><b></b></button>
+ <nav class="row" id="menu"></nav>
+ </div>
+ <section id="view"></section>
+ <div class="row"><small id="st"></small><button id="out">Log out</button></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/views.js"></script>
+<script src="js/mentions.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/dragdrop.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

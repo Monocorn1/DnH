@@ -1,0 +1,103 @@
+/* mobilni dizajn (klasa .mobile na <html>) */
+.mobile body,.mobile .clean body{padding:0}
+.mobile main,.mobile .clean main{padding:12px 10px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-radius:0;box-shadow:none;min-height:100vh;min-height:100dvh}
+.mobile h1{font-size:26px}
+.mobile .box,.mobile .clean .box{padding:8px}
+.mobile .cards,.mobile .cards:has(.pl){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mobile .cards.mon,.mobile .cards.enc{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mobile .row:has(>.die){display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+.mobile .die{width:100%;max-width:96px;padding:4px 0}
+.mobile .die svg{width:64px;height:64px}
+.mobile #res{font-size:56px}
+.mobile .row input[type=number]{width:72px}
+.mobile .folder summary button{font-size:14px;padding:2px 6px}
+.mobile .note summary span{max-width:calc(100% - 120px)}
+.mobile dialog,.mobile dialog[aria-label]{max-height:92vh;max-height:92dvh}
+.mobile dialog[aria-label]:not(:has(>.cb)){width:96vw;max-width:96vw}
+.mobile dialog input:not([type=number],[type=file],[type=date]){width:100%}
+/* ispod 16px iPhone zumira stranicu kad klikneš u polje */
+.mobile input,.mobile textarea,.mobile select,.mobile dialog[aria-label] :is(input,textarea,select){font-size:16px}
+
+.mobile main{max-width:430px}
+.mobile .top{margin:0 0 4px}
+.mobile dialog[aria-label]:not(:has(>.cb)){width:min(410px,96vw)}
+.mobile dialog:has(>.cb){width:min(360px,96vw)}
+.mobile dialog[aria-label="Monster details"] .atk{grid-template-columns:2fr 1fr 1fr}
+.card.pl{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cwrap.dragging{z-index:5;opacity:.85}.cwrap.dragging>.card.pl{cursor:grabbing;box-shadow:0 10px 24px #0006}
+.cwrap{position:relative;display:flex;flex-direction:column;min-width:0}.cwrap>.card{flex:1;width:100%}
+.cards .cwrap>.card{padding-top:24px}
+.trash,.clean .trash{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:4px;display:flex;border:0;border-radius:6px;background:none;box-shadow:none;color:var(--muted,var(--ink));cursor:pointer}
+.clean .trash:hover{background:var(--hover);color:var(--acc)}
+.trash svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trash::before{content:"";position:absolute;inset:-4px}
+dialog.ask{width:min(320px,94vw);text-align:center}.ask .row.end{justify-content:center}.ask .row.end .p{order:0}
+.login{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:12px auto;text-align:center}
+.login label{display:flex;flex-direction:column;gap:4px;text-align:left}.login input{width:100%}.login[hidden]{display:none}
+.row.user{justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding-bottom:8px}.row.user span{overflow-wrap:anywhere;min-width:0}
+.mobile #app[data-tab=Users] .row.user{flex-direction:row;align-items:center}.mobile #app[data-tab=Users] .row.user>button{width:auto;order:0}
+.clean .link,.clean .link:hover,.link{background:none;border:0;box-shadow:none;color:var(--muted,var(--ink));text-decoration:underline;font-size:15px;cursor:pointer}
+.ta{position:relative}.ta textarea{display:block}
+.ta-links{position:absolute;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;border-style:solid;border-color:transparent;pointer-events:none}
+.ta-links a{color:var(--acc);text-decoration:underline;pointer-events:auto;cursor:pointer}
+.ta-pick{position:absolute;z-index:30;width:220px;max-width:100%;display:flex;flex-direction:column;padding:4px;background:var(--sheet,#e9d5a3);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px #0005}
+.mobile .ta-pick{width:100%;left:0!important}
+.ta-pick button,.clean .ta-pick button{text-align:left;border:0;background:none;width:100%;padding:6px 10px}
+.ta-pick button[aria-selected=true],.clean .ta-pick button[aria-selected=true]{background:var(--acc);color:var(--on)}
+.drop{display:contents}
+.mobile .drop{display:block;position:relative;margin:12px 0}
+.mobile .burger{display:flex;align-items:center;gap:12px;width:100%;max-width:none;height:52px;padding:0 16px;font-weight:600}
+.mobile .burger,.mobile .burger:hover,.mobile.clean .burger,.mobile.clean .burger:hover{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px #0001}
+.mobile.clean .burger[aria-expanded=true]{border-color:var(--acc)}
+.mobile .burger svg,.mobile nav svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mobile .burger>svg{color:var(--acc)}
+.mobile .burger::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--muted,currentColor);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}
+.mobile .burger[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+nav svg{display:none}
+.mobile nav.row{display:none}
+.mobile nav.row.open{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;position:absolute;top:calc(100% + 8px);left:0;right:0;margin:0;padding:6px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #0004,0 2px 8px #0002;animation:drop .16s ease-out}
+.mobile nav.open svg{display:block}
+.mobile nav button,.mobile.clean nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;text-align:left;border:0;border-radius:10px;background:none;color:var(--ink);box-shadow:none}
+.mobile.clean nav button:hover{background:var(--hover)}
+.mobile.clean nav button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 11%,transparent);color:var(--acc);font-weight:600}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mobile nav.row.open{animation:none}}
+.mobile #app:not([data-tab=Encounters],[data-tab=Dice]) .row:has(>button){flex-direction:column;align-items:stretch}
+.mobile #app:not([data-tab=Encounters],[data-tab=Dice]) :is(.box>button,.zone>button,.row>button){width:100%;margin-left:0}
+.mobile #app:not([data-tab=Encounters],[data-tab=Dice]) .row>.p{order:-1}
+.mobile #app:not([data-tab=Encounters],[data-tab=Dice]) .row>[data-a=del]{order:1}
+@media (pointer:coarse){
+.modes button,.clean .modes button{width:40px;height:40px}
+.num .steps{width:28px}
+.num input,dialog[aria-label] .num input{padding-right:34px}
+.steps button::before{left:11px}
+.mcard{cursor:pointer}
+}
+/* telefon: po jedno tiho dugme lijevo i desno, naslov između */
+.mobile .top{position:relative;z-index:2;align-items:center;height:40px;margin:-8px -8px 0}
+.mobile h1{margin:-40px 0 0;padding:4px 40px 12px;min-height:40px;font-size:clamp(18px,6.2vw,26px);line-height:1.3}
+.mobile .modes button[aria-pressed=true]{display:none}
+.mobile .modes button,.mobile.clean .modes button{width:40px;height:40px;min-height:40px;padding:9px;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted,currentColor)}
+.mobile.clean .modes button:active{background:var(--hover)}
+#app[data-tab=Players] .box>.p{margin-bottom:12px}
+/* izgled po uzoru na toplu biblioteku zvukova: smeđa, krem i breskva */
+.clean h1{color:var(--ink);font-weight:400}
+.clean h2,.clean h1{letter-spacing:.01em}
+.clean h2,.clean .card b,.clean .note summary span,.clean .folder summary{font-family:'Almendra',Georgia,serif}
+.clean .card b,.clean .note summary span,.clean .folder summary{font-size:1.15em}
+.clean nav button,.mobile.clean nav button{font-family:var(--ui)}
+.clean input,.clean textarea,.clean select,.clean button{border-radius:12px}
+.clean button{border-color:#c08a6c;font-weight:700}
+.clean button.p{border-color:var(--acc)}
+.clean .box,.clean .card,.clean .note,.clean .folder{border-radius:16px}
+.clean .box{border-color:#5f4335}
+.clean .card,.clean .note,.clean .folder{background:var(--card);border-color:transparent}
+.clean .card:hover{border-color:var(--acc)}
+.clean .folder .card,.clean .folder .folder{background:var(--sheet)}
+.clean .folder.bigbad{border-color:var(--acc)}
+.clean .turn,.clean .card.turn{border-color:var(--acc);background:var(--hover)}
+html:not(.mobile).clean nav{gap:0;border-bottom:1px solid var(--line)}
+html:not(.mobile).clean nav button,html:not(.mobile).clean nav button:hover{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink);font-size:17px;font-weight:400;padding:8px 14px}
+html:not(.mobile).clean nav button:hover{color:var(--acc)}
+html:not(.mobile).clean nav button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.mobile.clean nav button[aria-selected=true]{background:#6e3a12;color:#ffe3cc}
