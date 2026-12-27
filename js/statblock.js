@@ -54,7 +54,7 @@ function statblock(m){
 const monsterView = () => { const m=draft.item, i=draft.idx;
   return `<dialog class="paper sheet" aria-label="Stat block" tabindex="-1">${statblock(m)}<div class="row end foot">${i===undefined
     ? `<button data-a="editM">Edit</button><button class="p push" data-a="addDraft">Add</button><button data-a="closeP">${draft.back?"Back to list":"Discard"}</button>`
-    : `<button data-a="editM">Edit</button><button class="push" data-a="addM" data-i="${i}">To battle</button><button class="p" data-a="closeP">Close</button>`}</div></dialog>`; };
+    : `<button data-a="editM">Edit</button>${copyBtn()}<button class="push" data-a="addM" data-i="${i}">To battle</button><button class="p" data-a="closeP">Close</button>`}</div></dialog>`; };
 
 // uređivanje: isti raspored, s poljima umjesto teksta
 const rowsFor = t => Math.min(9,Math.max(2,String(t||"").split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/58)),0)));

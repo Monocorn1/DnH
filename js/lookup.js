@@ -38,7 +38,9 @@ function fromOpen5e(x){
   return {key:x.key, name:x.name, qty:"1", lb:+x.weight ? String(+x.weight) : "", desc:bits.join("\n"), eq:false, att:!!x.requires_attunement, on:false};
 }
 
-function pickBox({title,what,site,credit,filters,value,load,added,pick,top,after}){
+// custom lista DM-a kampanje u kojoj je otvoreni lik; puni je js/player.js, bez naloga je nema
+let customList = async kind => [], customFilter = what => [], customNone = what => () => "";
+function pickBox({title,what,site,credit,filters,value,load,added,pick,top,after,none}){
   const box=document.createElement("dialog"), open=new Set(); box.className="beasts"; box.setAttribute("aria-label",title);
   box.innerHTML=`<div class="row"><input type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><select aria-label="Show">${filters.map(([v,t])=>`<option value="${v}" ${v==value?"selected":""}>${t}</option>`).join("")}</select></div>
    <div class="ptop"></div><p class="info" role="status"></p><div class="found"></div><div class="row end"><small>${credit}</small><button type="button" value="close">Done</button></div>`;
@@ -53,10 +55,10 @@ function pickBox({title,what,site,credit,filters,value,load,added,pick,top,after
       if(!l.length) info.textContent=`No ${what} found. You can add your own by hand.`; else info.textContent=l.length>80?`Showing 80 of ${l.length}. Type more of the name.`:"";
       found.innerHTML=l.slice(0,80).map(row).join(""); return; }
     const by=new Map(); all.forEach(x=>by.has(x.group)?by.get(x.group).push(x):by.set(x.group,[x]));
-    info.textContent=`${all.length} ${what}. Tap one to add it.`;
+    info.textContent=!all.length && none?.() || (all.length==1 ? `1 ${what.slice(0,-1)}. Tap it to add it.` : `${all.length} ${what}. Tap one to add it.`);
     found.innerHTML=[...by].map(([g,l])=>`<details class="folder" data-g="${esc(g)}" ${open.has(g)?"open":""}><summary>${esc(g)} (${l.length})</summary><div class="crlist">${l.map(row).join("")}</div></details>`).join("");
   }
-  async function start(){ const t=++turn; found.innerHTML=""; info.textContent="Loading…";
+  async function start(){ const t=++turn; found.innerHTML=""; info.textContent="Loading…"; if(sel.value=="custom") open.add("Custom "+what);
     try{ const l=await load(sel.value); if(t!=turn) return; all=l; draw(); } catch(e){ const m=await why(e); if(t==turn) info.textContent=m; } }
   box.addEventListener("click", async e => { const b=e.target.closest("button"); if(!b) return;
     if(b.value=="close"){ close(); return; } if(!b.dataset.key || b.disabled) return;

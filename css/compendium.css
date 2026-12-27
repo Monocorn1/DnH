@@ -1,6 +1,6 @@
 /* Compendium */
 .cx{max-width:900px;margin-inline:auto}
-.cxkinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.clean .cxkinds button{min-height:44px;padding:0 4px}
+.cxkinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.clean .cxkinds button{min-height:44px;padding:0 4px}
 .clean .cxkinds button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .cxfind{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cxfind input{flex:1 1 200px;min-width:0;height:46px;font-size:16px}.cxfind select{flex:0 1 180px;height:46px;font-size:16px}
 .cxinfo{margin:6px 2px}.cxinfo:empty{display:none}
@@ -11,3 +11,5 @@
 .cxb dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 16px;margin:0;padding:8px 0;border-block:1px solid var(--line)}.cxb dl:empty{display:none}
 .cxb dl div{display:flex;gap:6px;font-size:15px}.cxb dt{color:var(--muted,var(--ink))}.cxb dt::after{content:":"}.cxb dd{margin:0;overflow-wrap:anywhere}
 .cxsrc{display:block;margin-top:14px;font-size:13px;color:var(--muted,var(--ink))}.cxsrc a{color:var(--acc)}
+.cxnew,.cxacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.clean :is(.cxnew,.cxacts) button{min-height:44px}.cx .hint{margin:8px 2px;font-size:15px;color:var(--muted,var(--ink))}
+.mobile.clean .cxkinds{gap:4px}.mobile.clean .cxkinds button{padding:0;font-size:15px}

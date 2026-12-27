@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.4 - 2026-12-27
+
+- Several campaigns: create, rename, open and delete them on the first screen; each keeps its own sessions, notes, NPCs, monsters, battle and players, with or without accounts
+- Invites and approval belong to one campaign, and a player with an account can join another one with a new link
+- Each character plays in one campaign, chosen by the player; the DM sees only that campaign's characters
+- Custom items and spells: the DM makes them on the Compendium tab, and players find them in Find items and Find spells, only in that campaign
+- Copy to campaign for NPCs, monsters, and custom items and spells
+- Everything from 0.0.3 becomes the first campaign; servers need `supabase/upgrade-0.0.4.sql`
+
 ## 0.0.3 - 2026-12-26
 
 - Private invites: the app holds no server details; the DM sends each player a single-use link, and nobody can register without one

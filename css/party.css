@@ -29,3 +29,6 @@ dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin
 .wbox :is(input,textarea){width:100%;margin:0;font-size:16px}.wbox textarea{min-height:90px}.wbox span{font-size:13px;color:var(--muted,var(--ink))}
 .wend{display:flex;gap:8px;margin-top:14px}.clean .wend button{flex:1;min-height:46px;padding:0 6px}
 .wbox .fl select{width:100%;margin:0;font-size:16px}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}.w-name,.w-fx{grid-column:1/-1}
+.chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.clean .wbox .chk input{width:22px;height:22px;accent-color:var(--acc)}
+.werr:empty{display:none}

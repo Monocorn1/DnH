@@ -1,21 +1,22 @@
 // DM vidi likove svojih igrača, samo za čitanje; baza ne dozvoljava ni jednu izmjenu
-let party=null, partyNote="", partyBusy=false;
+let party=null, partyNote="", partyBusy=null;
 const partyOpen=new Set(["p-spells","p-weapons"]); // otvoreni dijelovi u pregledu lika
 const pid = c => c.owner_id+"/"+c.id;
 // bez naloga DM sam vodi listu: iz fajla koji mu igrač pošalje, ili ručno
 const group = () => CLOUD ? party||[] : (D.localParty ??= []);
 // prvo samo vremena izmjene, pa se preuzima ono što je novo
 async function loadParty(){
-  if(!CLOUD || !isAdmin || partyBusy) return; partyBusy=true;
+  const here=camp; if(!CLOUD || !isAdmin || !here || partyBusy===here) return; partyBusy=here;
   try{
-    const now=okay(await sb.from("characters").select("owner_id,id,updated_at").order("created_at").order("id")).filter(r=>r.owner_id!=user.id), old=new Map((party||[]).map(c=>[pid(c),c]));
+    const now=okay(await sb.from("characters").select("owner_id,id,updated_at").eq("campaign_id",here.id).order("created_at").order("id")).filter(r=>r.owner_id!=user.id), old=new Map((party||[]).map(c=>[pid(c),c]));
     const need=now.filter(r=>old.get(pid(r))?.updated_at!==r.updated_at), fresh=new Map();
     if(need.length) okay(await sb.from("characters").select("owner_id,id,sheet,updated_at").in("id",[...new Set(need.map(r=>r.id))])).forEach(c=>fresh.set(pid(c),c));
+    if(camp!==here) return; // u međuvremenu otvorena druga kampanja
     const changed=!party || need.length || now.length!=party.length || partyNote;
     party=now.map(r=>fresh.get(pid(r))||old.get(pid(r))).filter(Boolean); partyNote="";
     if(changed) drawParty(); syncBattle();
-  }catch(e){ partyNote="Couldn't load your players' characters: "+e.message; party ??= []; drawParty(); }
-  partyBusy=false;
+  }catch(e){ if(camp!==here) return; partyNote="Couldn't load your players' characters: "+e.message; party ??= []; drawParty(); }
+  finally{ if(partyBusy===here) partyBusy=null; }
 }
 // dok je tab ili pregled otvoren, stanje se samo osvježava
 setInterval(() => { if(!document.hidden && isAdmin && (tab=="Players" || $("dialog.party") || (tab=="Encounters" && D.enc.some(x=>x.pid)))) loadParty(); }, 10000);
@@ -34,12 +35,12 @@ function partyList(){
   if(!CLOUD) return group().length ? `<div class="plist">${group().map(partyCard).join("")}</div>` : `<p>No players yet. Ask your players to export their characters on the player page and send you the file, then import it here.</p>`;
   if(partyNote) return `<p>${esc(partyNote)}</p>`;
   if(!party) return `<p>Loading…</p>`;
-  const who=(people||[]).filter(p=>p.approved && !p.is_admin); if(!who.length) return `<p>No approved players yet. Approve them on the Users tab.</p>`;
-  return who.map(p=>{ const l=party.filter(c=>c.owner_id==p.id); return `<h3>${esc(p.name||p.email)}</h3>${l.length ? `<div class="plist">${l.map(partyCard).join("")}</div>` : `<p class="pnone">No character yet.</p>`}`; }).join("");
+  const who=(people||[]).filter(p=>p.approved); if(!who.length) return `<p>No approved players yet. Approve them on the Users tab.</p>`;
+  return who.map(p=>{ const l=party.filter(c=>c.owner_id==p.id); return `<h3>${esc(p.name||p.email)}</h3>${l.length ? `<div class="plist">${l.map(partyCard).join("")}</div>` : `<p class="pnone">No character in this campaign yet.</p>`}`; }).join("");
 }
 function drawParty(){ const el=$("#party"); if(el) el.innerHTML=partyList(); const box=$("dialog.party"); if(box) fillParty(box); }
 // u družini je po pravilu prvi lik svakog odobrenog igrača; DM to može promijeniti
-const allowed = c => !CLOUD || (people||[]).some(p=>p.id==c.owner_id && p.approved && !p.is_admin);
+const allowed = c => !CLOUD || (people||[]).some(p=>p.id==c.owner_id && p.approved);
 const inParty = c => (D.inParty||{})[pid(c)] ?? (!CLOUD || party.find(x=>x.owner_id==c.owner_id)===c);
 const partyFind = id => group().find(c=>pid(c)==id);
 const live = c => peek({sheet:c.sheet||{}}, s => { const max=numOf(s.hpMax), hp=numOf(s.hp); return {name:String(s.name||"Unnamed"), ac:val("ac"), hp:hp??max??0, max:Math.max(1,max??hp??1), temp:Math.max(0,numOf(s.hpTemp)??0), bonus:val("init")}; });

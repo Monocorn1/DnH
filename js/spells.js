@@ -53,24 +53,30 @@ const spellPart = () => part("slots","Spells and slots",`<div id="slots">${slotR
   <div class="slotend"><button type="button" data-c="rest">Restore all slots</button></div>
   <details class="setslots"><summary>Set number of spells and slots</summary><p class="hint">Worked out from class, level and ability scores. You can type your own numbers.</p><div class="slotmax">${big(auto("sp-max","Spells prepared or known"),"Spells")}${big(auto("sp-cant","Cantrips known"),"Cantrips")}${ORD.map((o,i)=>big(auto("sl-"+(i+1),o+" level slots"),o)).join("")}</div></details>`);
 
-const spellBox = i => entryBox({list:spells(), i, what:"spell", after:recalc,
-  body: x => wf(x,"name","Spell")+`<label class="fl"><select name="level">${["Cantrip",...ORD].map((t,n)=>`<option value="${n}" ${n==(x.level??1)?"selected":""}>${t}</option>`).join("")}</select><span>Level</span></label>`+wf(x,"school","School")+wf(x,"time","Casting time",`placeholder="1 action"`)+wf(x,"range","Range",`placeholder="60 feet"`)+wf(x,"dur","Duration")+wf(x,"comp","Components",`placeholder="V, S, M"`)
+// polja dijele igrač i DM-ova custom čarolija
+const spellFields = (x,dm) => wf(x,"name","Spell")+`<label class="fl"><select name="level">${["Cantrip",...ORD].map((t,n)=>`<option value="${n}" ${n==(x.level??1)?"selected":""}>${t}</option>`).join("")}</select><span>Level</span></label>`+wf(x,"school","School")+wf(x,"time","Casting time",`placeholder="1 action"`)+wf(x,"range","Range",`placeholder="60 feet"`)+wf(x,"dur","Duration")+wf(x,"comp","Components",`placeholder="V, S, M"`)
     +wf(x,"dmg","Damage or healing",`placeholder="2d8 + MOD"`)+wf(x,"dtype","Damage type")+wf(x,"save","Saving throw",`placeholder="Dexterity"`)
     +`<label class="fl w-fx"><textarea name="desc">${esc(x.desc||"")}</textarea><span>Description</span></label><label class="fl w-fx"><textarea name="higher">${esc(x.higher||"")}</textarea><span>At higher levels</span></label>`
-    +check(x,"hit","Needs a spell attack roll")+check(x,"conc","Concentration")+check(x,"ritual","Ritual")+check(x,"always","Always prepared, doesn't count toward the limit"),
-  read: (n,f) => { for(const k of ["hit","conc","ritual","always"]) n[k]=f.elements[k].checked; n.level=+n.level; const old=spells()[i];
+    +check(x,"hit","Needs a spell attack roll")+check(x,"conc","Concentration")+check(x,"ritual","Ritual")+(dm?"":check(x,"always","Always prepared, doesn't count toward the limit"));
+const readSpell = (n,f,dm) => { for(const k of ["hit","conc","ritual",...(dm?[]:["always"])]) n[k]=f.elements[k].checked; n.level=+n.level; };
+const spellBox = i => entryBox({list:spells(), i, what:"spell", after:recalc, body:x=>spellFields(x),
+  read: (n,f) => { readSpell(n,f); const old=spells()[i];
     if(!old) n.prep=hasRoom(); else if(n.dmg!==(old.dmg||"") || n.level!=old.level) delete n.dice; // svoj broj umjesto tabele po slotu
     openSpells.add(n); }});
+const ownSpell = ({id,kind,...x}) => ({...x, key:"hb-"+id, level:+x.level||0});
 const hasRoom = () => { const m=limit("sp-max"); return m===null || spells().filter(countsIn).length<m; };
 function findSpells(){
   const c=casterClass(), top=Math.max(0,...ORD.map((_,i)=>slotMax(i+1)?i+1:0)), T=x=>x[0].toUpperCase()+x.slice(1), list=CASTERS.filter(x=>x!="artificer");
   pickBox({title:"Find spells", what:"spells", site:"the D&D 5e API", value:list.includes(c)?c:"", after:()=>{ recalc(); save(); },
     credit:`Spells from the <a href="https://www.dnd5eapi.co" target="_blank" rel="noopener">D&D 5e API</a>. SRD 5.1 content © Wizards of the Coast, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.`,
-    filters:[...(list.includes(c)&&top?[[c,`${T(c)}, up to ${ORD[top-1]} level`]]:[]), ...list.map(x=>[x+"*",`${T(x)}, all levels`]), ["","All spells"]],
-    load: async v => { const k=v.replace("*",""), r=await getJson(SRD+(k?`classes/${k}/spells`:"spells"),true);
-      return r.results.filter(x=>!v || v.endsWith("*") || x.level<=top).map(x=>({key:x.index, name:x.name, lv:x.level, group:x.level?ORD[x.level-1]+" level":"Cantrips", sub:x.level?ORD[x.level-1]:"Cantrip"})).sort((a,b)=>a.lv-b.lv||a.name.localeCompare(b.name)); },
+    filters:[...(list.includes(c)&&top?[[c,`${T(c)}, up to ${ORD[top-1]} level`]]:[]), ...list.map(x=>[x+"*",`${T(x)}, all levels`]), ["","All spells"], ...customFilter("spells")], none:customNone("spells"),
+    load: async v => { const lvl=n=>n?ORD[n-1]+" level":"Cantrips", limited=v && !v.endsWith("*") && v!="custom";
+      const own=(await customList("spell")).map(ownSpell).filter(x=>!limited || x.level<=top).map(x=>({key:x.key, name:x.name, lv:x.level, group:"Custom spells", sub:x.level?ORD[x.level-1]:"Cantrip", own:x})).sort((a,b)=>a.lv-b.lv||a.name.localeCompare(b.name));
+      if(v=="custom") return own;
+      const k=v.replace("*",""), r=await getJson(SRD+(k?`classes/${k}/spells`:"spells"),true);
+      return [...own, ...r.results.filter(x=>!v || v.endsWith("*") || x.level<=top).map(x=>({key:x.index, name:x.name, lv:x.level, group:lvl(x.level), sub:x.level?ORD[x.level-1]:"Cantrip"})).sort((a,b)=>a.lv-b.lv||a.name.localeCompare(b.name))]; },
     added: x => spells().some(s=>s.key==x.key), top: spellTotals,
-    pick: async x => { const s=fromSrd(await getJson(SRD+"spells/"+encodeURIComponent(x.key))); if(spells().some(o=>o.key==s.key)) return "";
+    pick: async x => { const s=x.own ? structuredClone(x.own) : fromSrd(await getJson(SRD+"spells/"+encodeURIComponent(x.key))); if(spells().some(o=>o.key==s.key)) return "";
       const room=hasRoom(); s.prep=room; spells().push(s); save();
       return !s.level ? `${s.name} added.` : knowsAll() ? s.name+" added."+(room?"":" That's more than your class knows.") : room ? `${s.name} added and prepared.` : `${s.name} added, not prepared: you're at your limit.`; }});
 }

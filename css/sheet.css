@@ -143,3 +143,10 @@ dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin
 .clean .ch .trash{top:8px;right:8px;width:36px;height:36px;padding:7px}
 .burger b[data-note]:not([data-note=""])::after{content:" · " attr(data-note);font-weight:400;color:var(--muted,currentColor)}.burger b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clean .ch .trash.exp{right:46px}.clean .chopen{padding-right:92px}#chmsg:empty{display:none}
+/* kampanja lika na ekranu Characters */
+.ch.hascamp{flex-wrap:wrap}.clean .hascamp .chopen{flex:1 1 100%}
+.chcamp{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0;padding:0 12px 12px}.chcamp span{font-size:15px;color:var(--muted,var(--ink))}.chcamp select{flex:1;min-width:0;min-height:42px;font-size:16px}
+.chnone{flex:1 1 100%;margin:-4px 12px 12px;font-size:15px;color:var(--acc)}
+.chars .two~.hint{margin-top:10px}
+.chars [data-chjoin]{display:block;margin:12px auto 0;padding:8px}
+.werr:empty{display:none}

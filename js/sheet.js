@@ -56,19 +56,22 @@ const WF = [["name","Weapon","Longsword"],["type","Type","Slashing"],["range","R
 const wline = (w,i) => `<button type="button" class="witem" data-x="editW" data-i="${i}" aria-label="Edit ${esc(w.name||"weapon")}"><b>${esc(w.name||"Weapon")}</b><span class="wnum">${[w.atk && flat(w.atk), w.dmg].filter(Boolean).map(esc).join(" · ")}</span>${w.type||w.range?`<small>${[w.type,w.range].filter(Boolean).map(esc).join(" · ")}</small>`:""}${w.fx?`<small class="wfx">${esc(w.fx)}</small>`:""}</button>`;
 const wlist = () => (sheet().weapons ??= []).map(wline).join("") || `<p class="hint">No weapons yet.</p>`;
 // prozor za novi ili postojeći unos u listi; ništa se ne mijenja dok se ne potvrdi
-function entryBox({list,i,what,body,read,after,go}){
+// store: čuvanje koje može i ne uspjeti (server); tada prozor ostaje otvoren s porukom
+function entryBox({list,i,what,body,read,after,go,store}){
   const old=list[i], w=old||{}, box=document.createElement("dialog"), title=(old?"Edit ":"New ")+what;
   box.className="wbox"; box.setAttribute("aria-label", title);
-  box.innerHTML=`<form><h2>${title}</h2><div class="wgrid">${body(w)}</div>
+  box.innerHTML=`<form><h2>${title}</h2><div class="wgrid">${body(w)}</div><p class="werr" role="status"></p>
    <div class="wend">${old?`<button type="button" value="del">Delete</button>`:""}<button type="button" value="no">Cancel</button><button class="p">${old?"Save":go||"Add "+what}</button></div></form>`;
   const close=()=>{ box.close(); box.remove(); }, done=()=>{ close(); after(); save(); }, form=box.firstChild;
-  form.addEventListener("submit", e => { e.preventDefault();
+  const keep=async n=>{ const l=[...box.querySelectorAll(".wend button")], out=box.querySelector(".werr"); l.forEach(b=>b.disabled=true); out.textContent="Saving…";
+    try{ await store(n,old); done(); }catch(e){ l.forEach(b=>b.disabled=false); out.textContent="Not saved: "+await netWords(e.message); } };
+  form.addEventListener("submit", e => { e.preventDefault(); if(box.querySelector(".p").disabled) return;
     const n={...w, ...Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))};
     if(!n.name){ form.elements.name.focus(); return; }
-    read?.(n, form); old ? list[i]=n : list.push(n); done(); });
+    read?.(n, form); if(store){ keep(n); return; } old ? list[i]=n : list.push(n); done(); });
   box.addEventListener("click", e => { const b=e.target.closest("button[value]"); if(!b) return;
     if(b.value=="no"){ close(); return; }
-    if(b.value=="del"){ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="Sure?"; setTimeout(()=>{ delete b.dataset.ok; b.textContent="Delete"; },3000); return; } list.splice(i,1); done(); } });
+    if(b.value=="del"){ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent="Sure?"; setTimeout(()=>{ delete b.dataset.ok; b.textContent="Delete"; },3000); return; } if(store){ keep(null); return; } list.splice(i,1); done(); } });
   box.addEventListener("keydown", e => { e.stopPropagation(); if(e.key=="Escape"){ e.preventDefault(); close(); } });
   box.addEventListener("cancel", e => { e.preventDefault(); close(); });
   document.body.append(box); box.showModal(); if(old) box.querySelector(".p").focus(); else form.elements.name.focus();

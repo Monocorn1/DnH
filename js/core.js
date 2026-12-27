@@ -50,13 +50,14 @@ const okay = r => { if(r.error) throw r.error; return r.data; };
 // čitanje vraća null dok nalog još nema podataka; igračeva stranica ima svoje čitanje i pisanje
 let cloudRead = async () => okay(await sb.from("user_data").select("data").eq("user_id",user.id).maybeSingle())?.data ?? null;
 let cloudWrite = async () => { okay(await sb.from("user_data").upsert({user_id:user.id, data:pack()})); };
+let storeKey = () => STORE; // DM bez naloga: svaka kampanja ima svoj ključ
 let writing = Promise.resolve(true);
 // jedno pisanje za drugim, da starije ne pregazi novije; vraća da li je uspjelo
 function write(){
   clearTimeout(timer); timer = null;
   return writing = writing.then(async () => {
     try{
-      if(CLOUD) await cloudWrite(); else localStorage.setItem(STORE, JSON.stringify(pack()));
+      if(CLOUD) await cloudWrite(); else localStorage.setItem(storeKey(), JSON.stringify(pack()));
       $("#st").textContent = ""; return true; // poruka se vidi samo kad čuvanje ne uspije
     }catch(e){ $("#st").textContent = "Not saved: " + e.message + (CLOUD ? ". Trying again…" : ""); if(CLOUD) timer ??= setTimeout(write, 6000); return false; }
   });
@@ -68,7 +69,7 @@ document.addEventListener("visibilitychange", () => { if(document.hidden && time
 
 let onLoad = () => {};
 const readLocal = () => { try{ return JSON.parse(localStorage.getItem(STORE)); }catch{ return null; } };
-const hasStuff = x => !!x && (["notes","sessions","pcs","localParty","npcs","monsters","enc","chars"].some(k=>x[k]?.length) || !!x.sheet?.name);
+const hasStuff = x => !!x && (["notes","sessions","pcs","localParty","npcs","monsters","enc","chars","custom"].some(k=>x[k]?.length) || !!x.sheet?.name);
 // prva prijava: ono što je već u ovom browseru može preći na nalog
 const askMove = () => new Promise(done => {
   const box=document.createElement("dialog"); box.className="ask"; box.setAttribute("aria-label","Move your data");
@@ -78,18 +79,21 @@ const askMove = () => new Promise(done => {
   box.addEventListener("cancel", e=>{ e.preventDefault(); e.stopPropagation(); });
   document.body.append(box); box.showModal();
 });
+let mayMove = true; // DM-ove kampanje prelaze na nalog u js/campaigns.js
+// vraća da li je učitavanje uspjelo
 async function open_(u){
   user = u; D = blank();
   try{
     if(CLOUD){
-      let got = await cloudRead(); const local = got ? null : readLocal();
+      let got = await cloudRead(); const local = got || !mayMove ? null : readLocal();
       if(hasStuff(local) && await askMove()) got = local;
       Object.assign(D, got); if(local) save();
-    } else Object.assign(D, JSON.parse(localStorage.getItem(STORE)));
-  }catch(e){ $("#msg").textContent = "Loading failed: " + e.message + ". Refresh the page."; return; }
+    } else Object.assign(D, JSON.parse(localStorage.getItem(storeKey())));
+  }catch(e){ $("#msg").textContent = "Loading failed: " + e.message + ". Refresh the page."; return false; }
   D.fight ??= D.enc.length>0 && (D.turn>0 || D.round>1); // borba započeta u starijoj verziji
   const old = D.notes.filter(n=>n.bb);
   if(old.length){ old.forEach(n => D.npcs.push({name:n.name, notes:n.notes, folder:"bb-"+n.bb})); D.notes = D.notes.filter(n=>!n.bb); save(); }
-  if($("#auth")) $("#auth").hidden = true; $("#app").hidden = false; $("#msg").textContent = ""; onLoad(); render();
+  if($("#auth")) $("#auth").hidden = true; $("#app").hidden = false; $("#msg").textContent = ""; onLoad(); render(); return true;
 }
+let begin = u => open_(u); // šta slijedi poslije prijave
 

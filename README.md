@@ -3,10 +3,11 @@
 **Dungeons and Helpers** is a helper app for Dungeons & Dragons Dungeon Masters (DMs).
 It keeps sessions, notes, players, NPCs, encounters and dice rolls in one place.
 
-Version: **0.0.3**
+Version: **0.0.4**
 
 ## Features
 
+- **Campaigns**: run several side by side, each with its own sessions, notes, NPCs, monsters, battle and players
 - **Sessions and Notes** with `@name` links to NPCs; notes can go in folders
 - **Players**: your players' characters, live through accounts or imported from files; add the party to a battle with one tap
 - **Player page**: several characters each with a sheet, combat, spells and slots, items and notes
@@ -14,7 +15,7 @@ Version: **0.0.3**
 - **Monster list** from Open5e, by challenge rating or name search, which fills in the card for you (needs internet)
 - **Full monster stat blocks**: abilities, traits, actions, reactions and legendary actions, with click-to-roll attacks, damage and saving throws
 - **Encounters** with your own monsters, HP tracking and a turn order sorted by initiative
-- **Compendium** to look up spells, items and conditions (needs internet)
+- **Compendium** to look up spells, items and conditions (needs internet), and to add custom items and spells that your players can find
 - **Dice** from d4 to d20 with a 3D roll animation
 - Warm, rustic theme with a calligraphic font; desktop and mobile layout
 
@@ -52,6 +53,9 @@ js/combat.js      player combat tab and spell slots
 js/spells.js      player spells and slots
 js/party.js       players' characters in the DM app
 css/party.css
+js/custom.js      DM's custom items and spells
+js/campaigns.js   DM campaigns: switching, copying cards
+css/campaigns.css
 js/compendium.js  DM search for spells, items and conditions
 css/compendium.css
 js/lookup.js      spell and item search (D&D 5e API, Open5e)
@@ -70,8 +74,12 @@ players log in from their own devices and the DM sees their characters live.
    `is_admin` and `approved` to true for it.
 3. In the app, open the DM page, choose **Connect with a link**, then "I'm a DM with my own Supabase project",
    and enter the project URL and the publishable key. They stay in your browser.
-4. On the **Users** tab, create an invite for each player and send the link privately. A link works for one
-   account and for 7 days. You still approve every player.
+4. Create a campaign, then on its **Users** tab create an invite for each player and send the link privately. A link
+   works for one player, for that campaign, for 7 days; someone who already has an account just logs in with it. You
+   still approve every player, separately for each campaign.
+
+Coming from 0.0.3? Run `supabase/upgrade-0.0.4.sql` once instead of `setup.sql`. Your existing data and players become
+the first campaign when you log in.
 
 Nobody can register without an invite; the database enforces it. Never use a secret key in the app, and never
 commit a server address or key to this repository.
