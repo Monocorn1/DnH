@@ -7,7 +7,7 @@ const fresh = res => { if(!res.ok || res.redirected) return res; const h=new Hea
 // pri instalaciji se spreme obje stranice i sve što učitavaju iz istog foldera
 self.addEventListener("install", e => e.waitUntil((async()=>{
   for(const p of PAGES){ const url=new URL(p,self.registration.scope).href, res=await fetch(url,{cache:"no-cache"}), html=await res.clone().text(); await keep(url,res);
-    const files=[...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)].map(m=>new URL(m[1],url).href); await Promise.all([...new Set(files)].map(async f=>keep(f,await fetch(f,{cache:"no-cache"})))); }
+    const files=[...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)].map(m=>new URL(m[1],url).href); await Promise.all([...new Set(files)].map(async f=>keep(clean(f),await fetch(f,{cache:"no-cache"})))); }
   self.skipWaiting(); })()));
 self.addEventListener("activate", e => e.waitUntil((async()=>{ for(const k of await caches.keys()) if(k.startsWith("dnh-") && k!=CACHE) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener("fetch", e => {

@@ -82,6 +82,8 @@ js/player.js      player page: characters and tabs
 js/auth.js        login, invites, approval and offline use
 ```
 
+For a new version, change `?v=` after the css and js files in both HTML pages, so browsers never mix old and new files.
+
 ## Accounts (optional)
 
 Out of the box the app runs offline and knows no server. With your own [Supabase](https://supabase.com) project,
