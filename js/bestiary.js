@@ -1,7 +1,7 @@
 // pretraga monstera na Open5e (https://open5e.com); izabrani monster se otvara kao nova kartica
 const O5E = "https://api.open5e.com/v2/creatures/";
-const BOOKS = [["srd-2014","2014 rules"],["srd-2024","2024 rules"],["","All books"]];
-let book="srd-2014"; try{ book=localStorage.getItem("dmsto-book") ?? book; }catch{}
+const BOOKS = [["srd-2024","2024 rules"],["srd-2014","2014 rules"],["","All books"]];
+let book="srd-2024"; try{ localStorage.removeItem("dmsto-book"); book=localStorage.getItem("dmsto-rules") ?? book; }catch{}
 const crText = n => n==null ? "–" : ({0.125:"1/8",0.25:"1/4",0.5:"1/2"}[n] ?? +n);
 // pregled fajla unutar druge aplikacije zna zabraniti vezu s internetom
 let netBlocked=false;
@@ -108,7 +108,7 @@ function searchMonsters(back){
     catch(e){ const why=await reason(e); if(!signal.aborted) info.textContent=why; }
   }
   q.addEventListener("input", ()=>{ clearTimeout(wait); wait=setTimeout(search,120); });
-  box.querySelector("select").addEventListener("change", e=>{ book=e.target.value; try{ localStorage.setItem("dmsto-book",book); }catch{} search(); });
+  box.querySelector("select").addEventListener("change", e=>{ book=e.target.value; try{ localStorage.setItem("dmsto-rules",book); }catch{} search(); });
   box.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; if(b.value=="close") close(); else if(b.dataset.key) choose_(b.dataset.key); });
   box.addEventListener("toggle", e=>{ const c=e.target.dataset?.cr; if(c!==undefined && e.target.isConnected) e.target.open ? openCR.add(+c) : openCR.delete(+c); }, true);
   box.addEventListener("cancel", close);

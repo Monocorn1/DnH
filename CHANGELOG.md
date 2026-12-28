@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.0.5 - 2026-12-28
+
+- No database change: servers on 0.0.4 keep working as they are
+- New header with the spellbook icon on both pages
+- NPCs tab on the player page: keep track of the people your character meets, with attitude, notes and folders, and link them in Notes with `@name`; it is private and separate from the DM's NPCs
+- Users is the last tab on the DM page
+- On phones the tabs are a bar across the bottom of the screen, with More for the rest on the DM page
+- Install the app: an icon, a home screen shortcut on phones and computers, and opening without internet
+- Find spells, Find items and the Compendium use the 2024 rules (SRD 5.2) from Open5e, with weapon mastery on weapons
+- Spells and items added earlier under the 2014 rules stay as they are; Find spells and Find items offer "Update to 2024" for them
+- The character sheet follows the 2024 rules: number of prepared spells by class table, spell slots for paladins and rangers from level 1, and a long rest that restores all hit dice
+- Weapons have a Mastery field, explained on the Combat tab; Race is now Species with the 2024 list, and Inspiration is Heroic Inspiration
+- Custom spells can be filled in by pasting the text from your book, grow with higher slots, and can be limited to chosen classes
+- Equipped armor and shields count toward Armor class, and equipped weapons appear under Weapons and Attacks with their attack bonus and damage worked out
+- Feats on the character sheet: find the 2024 ones from Open5e or add your own; Alert, Defense and Archery count toward Initiative, Armor class and ranged attacks
+- Level up on the character sheet: roll or take the average for hit points, see what the class gives at that level, choose a subclass, ability scores or a feat, and add new spells; the whole level up can be undone before you leave it
+- Level up with a subclass from a paid book: write its features yourself, also for later levels, and they show up when you reach them
+- Find spells, Find items and Find feats remember the last list each character used, show the full description before you add something, and let you remove what you already have
+- Short rest on the character sheet: spend hit dice, get Pact Magic slots back, and use Arcane Recovery or Natural Recovery
+- Export a campaign to a file and import it as a new campaign, with or without accounts
+- Conditions in the Compendium use the 2024 rules, and the Monster list opens on them
+
 ## 0.0.4 - 2026-12-27
 
 - Several campaigns: create, rename, open and delete them on the first screen; each keeps its own sessions, notes, NPCs, monsters, battle and players, with or without accounts

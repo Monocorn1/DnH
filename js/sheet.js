@@ -3,8 +3,18 @@
 const ABI = [["str","Strength"],["dex","Dexterity"],["con","Constitution"],["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]];
 const SKILLS = [["Acrobatics","dex"],["Animal Handling","wis"],["Arcana","int"],["Athletics","str"],["Deception","cha"],["History","int"],["Insight","wis"],["Intimidation","cha"],["Investigation","int"],["Medicine","wis"],["Nature","int"],["Perception","wis"],["Performance","cha"],["Persuasion","cha"],["Religion","int"],["Sleight of Hand","dex"],["Stealth","dex"],["Survival","wis"]];
 const HIT_DIE = {Artificer:8,Barbarian:12,Bard:8,Cleric:8,Druid:8,Fighter:10,Monk:8,Paladin:10,Ranger:10,Rogue:8,Sorcerer:6,Warlock:8,Wizard:6};
-const RACES = {"Player's Handbook":["Dragonborn","Hill Dwarf","Mountain Dwarf","High Elf","Wood Elf","Drow","Forest Gnome","Rock Gnome","Half-Elf","Half-Orc","Lightfoot Halfling","Stout Halfling","Human","Variant Human","Tiefling"],
-  "Other books":["Aarakocra","Aasimar","Bugbear","Centaur","Changeling","Fairy","Firbolg","Genasi (Air)","Genasi (Earth)","Genasi (Fire)","Genasi (Water)","Gith (Githyanki)","Gith (Githzerai)","Goblin","Goliath","Harengon","Hobgoblin","Kalashtar","Kenku","Kobold","Lizardfolk","Loxodon","Minotaur","Orc","Satyr","Shifter","Tabaxi","Tortle","Triton","Vedalken","Warforged","Yuan-ti"]};
+// ključ je ostao "race" zbog ranije sačuvanih likova; vrijednost koje nema u listi ostaje izabrana
+const SPECIES = {"Player's Handbook":["Aasimar","Dragonborn","Dwarf","Drow","High Elf","Wood Elf","Forest Gnome","Rock Gnome","Goliath","Halfling","Human","Orc","Tiefling"],
+  "Other books":["Aarakocra","Bugbear","Centaur","Changeling","Fairy","Firbolg","Genasi (Air)","Genasi (Earth)","Genasi (Fire)","Genasi (Water)","Gith (Githyanki)","Gith (Githzerai)","Goblin","Harengon","Hobgoblin","Kalashtar","Kenku","Kobold","Lizardfolk","Loxodon","Minotaur","Satyr","Shifter","Tabaxi","Tortle","Triton","Vedalken","Warforged","Yuan-ti"]};
+// weapon mastery, ukratko
+const MASTERY = {Cleave:"On a melee hit, once per turn you can attack a second creature within 5 ft of the first and within your reach. Its damage leaves out your ability modifier unless that is negative.",
+  Graze:"On a miss, the target still takes damage equal to the ability modifier of the attack.",
+  Nick:"The extra attack from Light can be part of your Attack action instead of a Bonus Action, once per turn.",
+  Push:"On a hit, you can push a Large or smaller creature up to 10 ft straight away.",
+  Sap:"On a hit, the target has Disadvantage on its next attack roll before your next turn starts.",
+  Slow:"When you deal damage, you can lower the target's Speed by 10 ft until your next turn starts. It doesn't stack.",
+  Topple:"On a hit, you can force a Constitution save (DC 8 + the attack's ability modifier + proficiency bonus) or the target falls Prone.",
+  Vex:"When you deal damage, you have Advantage on your next attack against that creature before your next turn ends."};
 const PROF = ["not proficient","proficient","expertise"];
 const sheet = () => D.sheet ??= {};
 const numOf = x => { const n=parseInt(String(x??"").replace(/[−–]/g,"-").replace(/\s/g,""),10); return isNaN(n) ? null : n; };
@@ -15,10 +25,10 @@ const levelOf = () => Math.max(1, Math.min(20, numOf(sheet().level) ?? 1));
 const AUTO = {
   prof: () => [2+Math.floor((levelOf()-1)/4), 1],
   acDex: () => [abiMod("dex"), 1],
-  ac: () => [val("acDex")+(numOf(sheet().armor) ?? 10)+(numOf(sheet().shield) ?? 0)+(numOf(sheet().acMisc) ?? 0), 0],
+  ac: () => [val("acDex")+val("armor")+val("shield")+(numOf(sheet().acMisc) ?? 0)+featAc(), 0],
   hdMax: () => [levelOf(), 0],
   hd: () => [val("hdMax"), 0],
-  init: () => [abiMod("dex"), 1],
+  init: () => [abiMod("dex")+featInit(), 1],
   passive: () => [10+val("sk-Perception"), 0],
   dc: () => sheet().spellAbi ? [8+val("prof")+abiMod(sheet().spellAbi), 0] : null,
   spAtk: () => sheet().spellAbi ? [val("prof")+abiMod(sheet().spellAbi), 1] : null
@@ -46,22 +56,22 @@ const fld = (k,label,more="") => `<label class="fl">${inp(k,label,more)}<span>${
 const big = (inner,label,cls="") => `<label class="cell ${cls}">${inner}<span>${label}</span></label>`;
 const long = (k,label,ph,cls="") => `<textarea class="${cls}" data-s="${k}" aria-label="${label}" placeholder="${ph}">${esc(sheet()[k]||"")}</textarea>`;
 // dijelovi sheeta su pri svakom pokretanju zatvoreni; u Combatu i Items su otvoreni i pamte se
-const CLOSED = new Set(["info","saves","skills","weapons","armor","prof","feats"]), openedParts = new Set();
+const CLOSED = new Set(["info","saves","skills","weapons","armor","prof","featlist","feats"]), openedParts = new Set();
 const isShut = id => CLOSED.has(id) ? !openedParts.has(id) : !!sheet().shut?.[id];
 const part = (id,title,inner) => `<details class="part p-${id}" data-part="${id}" ${isShut(id)?"":"open"}><summary>${title}</summary>${inner}</details>`;
 const mark = (k,name,max) => { const v=sheet()[k]||0; return `<button type="button" class="mark" data-x="mark" data-k="${esc(k)}" data-max="${max}" data-v="${v}" data-name="${esc(name)}" aria-label="${esc(name)}: ${PROF[v]}"></button>`; };
 const line = (k,name,a,max) => `<div class="ln">${mark("p-"+k,name,max)}<b>${name}${a?` <small>${a}</small>`:""}</b>${auto(k,name+" bonus")}</div>`;
 const saves3 = (k,label) => `<div class="ds"><span>${label}</span>${[1,2,3].map(n=>`<button type="button" class="mark" data-x="death" data-k="${k}" data-n="${n}" data-v="${(sheet()[k]||0)>=n?1:0}" aria-pressed="${(sheet()[k]||0)>=n}" aria-label="${label} ${n}"></button>`).join("")}</div>`;
 const WF = [["name","Weapon","Longsword"],["type","Type","Slashing"],["range","Range","5 ft"],["atk","Atk bonus","+5"],["dmg","Damage","1d8+3"]];
-const wline = (w,i) => `<button type="button" class="witem" data-x="editW" data-i="${i}" aria-label="Edit ${esc(w.name||"weapon")}"><b>${esc(w.name||"Weapon")}</b><span class="wnum">${[w.atk && flat(w.atk), w.dmg].filter(Boolean).map(esc).join(" · ")}</span>${w.type||w.range?`<small>${[w.type,w.range].filter(Boolean).map(esc).join(" · ")}</small>`:""}${w.fx?`<small class="wfx">${esc(w.fx)}</small>`:""}</button>`;
-const wlist = () => (sheet().weapons ??= []).map(wline).join("") || `<p class="hint">No weapons yet.</p>`;
+const wline = (w,i) => `<button type="button" class="witem" data-x="editW" data-i="${i}" aria-label="Edit ${esc(w.name||"weapon")}"><b>${esc(w.name||"Weapon")}</b><span class="wnum">${[w.atk && flat(w.atk), w.dmg].filter(Boolean).map(esc).join(" · ")}</span>${w.type||w.range||w.mastery?`<small>${[w.gear!==undefined && "Equipped",w.type,w.range,w.mastery].filter(Boolean).map(esc).join(" · ")}</small>`:""}${w.fx?`<small class="wfx">${esc(w.fx)}</small>`:""}</button>`;
+const wlist = () => { sheet().weapons ??= []; return allWeapons().map(wline).join("") || `<p class="hint">No weapons yet. Equip one on the Items tab, or add it here by hand.</p>`; };
 // prozor za novi ili postojeći unos u listi; ništa se ne mijenja dok se ne potvrdi
 // store: čuvanje koje može i ne uspjeti (server); tada prozor ostaje otvoren s porukom
-function entryBox({list,i,what,body,read,after,go,store}){
+function entryBox({list,i,what,body,read,after,go,store,keepIt}){
   const old=list[i], w=old||{}, box=document.createElement("dialog"), title=(old?"Edit ":"New ")+what;
   box.className="wbox"; box.setAttribute("aria-label", title);
   box.innerHTML=`<form><h2>${title}</h2><div class="wgrid">${body(w)}</div><p class="werr" role="status"></p>
-   <div class="wend">${old?`<button type="button" value="del">Delete</button>`:""}<button type="button" value="no">Cancel</button><button class="p">${old?"Save":go||"Add "+what}</button></div></form>`;
+   <div class="wend">${old && !keepIt?`<button type="button" value="del">Delete</button>`:""}<button type="button" value="no">Cancel</button><button class="p">${old?"Save":go||"Add "+what}</button></div></form>`;
   const close=()=>{ box.close(); box.remove(); }, done=()=>{ close(); after(); save(); }, form=box.firstChild;
   const keep=async n=>{ const l=[...box.querySelectorAll(".wend button")], out=box.querySelector(".werr"); l.forEach(b=>b.disabled=true); out.textContent="Saving…";
     try{ await store(n,old); done(); }catch(e){ l.forEach(b=>b.disabled=false); out.textContent="Not saved: "+await netWords(e.message); } };
@@ -78,7 +88,7 @@ function entryBox({list,i,what,body,read,after,go,store}){
 }
 const wf = (w,k,l,more="") => `<label class="fl w-${k}"><input name="${k}" value="${esc(w[k]??"")}" autocomplete="off" ${more}><span>${l}</span></label>`;
 const weaponBox = i => entryBox({list:sheet().weapons, i, what:"weapon", after:()=>{ $("#wlist").innerHTML=wlist(); },
-  body: w => WF.map(([k,l,ph])=>wf(w,k,l,`placeholder="${ph}"`)).join("")+`<label class="fl w-fx"><textarea name="fx" placeholder="On a hit, the target…">${esc(w.fx||"")}</textarea><span>Special effect (optional)</span></label>`});
+  body: w => WF.map(([k,l,ph])=>wf(w,k,l,`placeholder="${ph}"`)).join("")+`<label class="fl w-fx"><select name="mastery"><option value="">None</option>${Object.keys(MASTERY).map(m=>`<option ${m==w.mastery?"selected":""}>${m}</option>`).join("")}</select><span>Mastery (if you have it for this weapon)</span></label>`+`<label class="fl w-fx"><textarea name="fx" placeholder="On a hit, the target…">${esc(w.fx||"")}</textarea><span>Special effect (optional)</span></label>`});
 const dash = `placeholder="–"`;
 const tmpHp = () => { const t=numOf(sheet().hpTemp); return t>0 ? ` +${t} temp` : ""; };
 // u borbi se samo čita; mijenja se na sheetu
@@ -92,28 +102,30 @@ const vitals = (more="", battle=false) => `<div class="vital">
    ${more}
    ${battle ? "" : `${big(inp("hpTemp","Temporary HP",digits+dash),"Temporary HP")}${big(auto("hd","Hit dice left"),`Hit dice<em data-die>${dieName()}</em>`)}${big(auto("hdMax","Hit dice total"),"Total dice")}`}
    <div class="cell death">${saves3("dOk","Successes")}${saves3("dBad","Failures")}<span>Death saves</span></div>
-   ${battle ? "" : `<button type="button" class="rest" data-c="long">Long rest</button><p class="hint rested" role="status"></p>`}
+   ${battle ? "" : `<div class="rests"><button type="button" class="rest" data-c="short">Short rest</button><button type="button" class="rest" data-c="long">Long rest</button></div><p class="hint rested" role="status"></p>`}
   </div>`;
-const JUMP = [["vital","HP"],["abis","Abilities"],["p-info","Details"],["p-saves","Saves"],["p-skills","Skills"],["p-weapons","Weapons"],["p-armor","AC"],["p-prof","Proficiencies"],["p-feats","Features"]];
+const JUMP = [["vital","HP"],["abis","Abilities"],["p-info","Details"],["p-saves","Saves"],["p-skills","Skills"],["p-weapons","Weapons"],["p-armor","AC"],["p-prof","Proficiencies"],["p-featlist","Feats"],["p-feats","Features"]];
 function sheetView(){
   const s=sheet();
   return `<div class="sheet5">
   <div class="who">${fld("name","Character name")}${pickField("cls","Class",CLASSES)}${fld("level","Level",`inputmode="numeric" maxlength="2" data-num="u" data-low="1" data-top="20" placeholder="1"`)}</div>
+  <div class="lvbar">${levelButton()}</div>
   <nav class="jump" aria-label="Sheet sections">${JUMP.map(([c,n])=>`<button type="button" data-x="jump" data-to="${c}">${n}</button>`).join("")}</nav>
   ${vitals()}
   <div class="abis">${ABI.map(([a,n])=>`<label class="abi"><span>${n}</span><output data-mod="${a}">${sgn(abiMod(a))}</output>${inp(a,n+" score",`inputmode="numeric" maxlength="2" data-num="u" data-top="30" placeholder="10"`)}</label>`).join("")}</div>
   <div class="colA">
-   <div class="trio"><button type="button" class="cell insp" data-x="insp" aria-pressed="${!!s.insp}"><em></em><span>Inspiration</span></button>${big(auto("prof","Proficiency bonus"),"Proficiency bonus")}${big(auto("passive","Passive perception"),"Passive perception")}</div>
-   ${part("info","Character details",`<div class="info">${pickField("race","Race",RACES)}${fld("background","Background")}${fld("player","Player name")}</div>`)}
+   <div class="trio"><button type="button" class="cell insp" data-x="insp" aria-pressed="${!!s.insp}"><em></em><span>Heroic Inspiration</span></button>${big(auto("prof","Proficiency bonus"),"Proficiency bonus")}${big(auto("passive","Passive perception"),"Passive perception")}</div>
+   ${part("info","Character details",`<div class="info">${pickField("race","Species",SPECIES)}${fld("subcls","Subclass")}${fld("background","Background")}${fld("player","Player name")}</div>`)}
    ${part("saves","Saving throws",ABI.map(([a,n])=>line("sv-"+a,n,"",1)).join(""))}
    ${part("skills","Skills",`<p class="hint">Tap the circle once for proficient, twice for expertise.</p>`+SKILLS.map(([n,a])=>line("sk-"+n,n,a[0].toUpperCase()+a.slice(1),2)).join(""))}
   </div>
   <div class="colBC"><div class="colB">
    ${part("weapons","Weapons",`<div id="wlist">${wlist()}</div><button type="button" class="wide" data-x="newW">New weapon</button>`)}
-   ${part("armor","Armor class",`<div class="sum">${big(auto("acDex","Dexterity modifier"),"Dex mod")}<i>+</i>${big(inp("armor","Armor",`${digits} placeholder="10"`),"Armor")}<i>+</i>${big(inp("shield","Shield",`${digits} placeholder="0"`),"Shield")}<i>+</i>${big(inp("acMisc","Misc",`maxlength="4" data-num="s" placeholder="0"`),"Misc")}</div>`)}
+   ${part("armor","Armor class",`<div class="sum">${big(auto("acDex","Dexterity modifier"),"Dex mod")}<i>+</i>${big(auto("armor","Armor"),"Armor")}<i>+</i>${big(auto("shield","Shield"),"Shield")}<i>+</i>${big(inp("acMisc","Misc",`maxlength="4" data-num="s" placeholder="0"`),"Misc")}</div><p class="hint" id="acnote">${esc(acNote())}</p>`)}
    ${part("prof","Proficiencies and languages",long("profs","Proficiencies","Proficiencies: armor, weapons, tools…")+long("langs","Languages","Languages…"))}
   </div><div class="colC">
-   ${part("feats","Features, feats, equipment and notes",long("feats","Features, feats, equipment and notes","Write here…","tall"))}
+   ${featPart()}
+   ${part("feats","Features, equipment and notes",`<div id="clist">${clsList()+planList()}</div>`+long("feats","Features, equipment and notes","Write here…","tall"))}
   </div></div>
   </div>`;
 }
@@ -131,6 +143,8 @@ function changeHp(n){
 }
 function recalc(){
   if($("#slots")) $("#slots").innerHTML=slotRows();
+  const up=$(".lvup"); if(up){ up.textContent=levelText(); up.disabled=levelOf()>19; }
+  if($("#wlist")) $("#wlist").innerHTML=wlist(); if($("#acnote")) $("#acnote").textContent=acNote();
   document.querySelectorAll(".sheet5 .auto").forEach(el => el.placeholder=autoText(el.dataset.s));
   document.querySelectorAll("[data-die]").forEach(el => el.textContent=dieName());
   document.querySelectorAll(".sheet5 [data-mod]").forEach(el => el.textContent=sgn(abiMod(el.dataset.mod)));
@@ -149,7 +163,7 @@ document.addEventListener("click", e => {
   if(x=="insp"){ s.insp=!s.insp; b.setAttribute("aria-pressed", s.insp); }
   if(x=="death"){ const n=+b.dataset.n; s[k]=s[k]==n ? n-1 : n; b.parentNode.querySelectorAll(".mark").forEach(m => { const on=+m.dataset.n<=s[k]; m.dataset.v=+on; m.setAttribute("aria-pressed", on); }); }
   if(x=="hp") changeHp(+b.dataset.n);
-  if(x=="newW" || x=="editW"){ weaponBox(x=="editW" ? +b.dataset.i : -1); return; }
+  if(x=="newW" || x=="editW"){ const w=x=="editW" && allWeapons()[b.dataset.i]; w && w.gear!==undefined ? gearBox(w.gear) : weaponBox(w ? +b.dataset.i : -1); return; }
   save();
 });
 document.addEventListener("toggle", e => { const p=e.target.dataset?.part; if(!p || !e.target.isConnected) return; const open=e.target.open; if(isShut(p)==!open) return;
@@ -158,15 +172,17 @@ document.addEventListener("toggle", e => { const p=e.target.dataset?.part; if(!p
 const peek = (c,fn) => { const was=D.sheet; D.sheet=c.sheet; try{ return fn(c.sheet); } finally{ D.sheet=was; } };
 // lik kao fajl: igrač ga pošalje DM-u ili prebaci na drugi uređaj; bilješke ne idu u njega
 const listOf = x => Array.isArray(x) ? x.filter(o=>o && typeof o=="object") : [];
-function saveCharFile(c){
-  const a=document.createElement("a"), name=String(c.sheet.name||"character").replace(/[^\p{L}\p{N} _-]/gu,"").trim()||"character";
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({format:"dnh-character", v:1, id:c.id, sheet:c.sheet})],{type:"application/json"})); a.download=name+".json";
+function saveFile(data,title,end=""){
+  const a=document.createElement("a"), name=String(title).replace(/[^\p{L}\p{N} _-]/gu,"").trim();
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})); a.download=(name||"dnh")+end+".json";
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
+const saveCharFile = c => saveFile({format:"dnh-character", v:1, id:c.id, sheet:c.sheet}, c.sheet.name||"character");
 // iz fajla prolazi samo ono što sheet stvarno koristi
 function readChar(text){
-  let f; try{ f=JSON.parse(text); }catch{ f=null; } if(f?.format!="dnh-character" || !f.sheet || typeof f.sheet!="object") throw new Error("That isn't a character file from this app.");
-  const s={}; for(const [k,v] of Object.entries(f.sheet)) if(["weapons","items","spells"].includes(k)) s[k]=listOf(v).filter(x=>typeof x.name=="string"); else if(["used","shut"].includes(k)) s[k]=v && typeof v=="object" ? {...v} : {}; else if(v===null || typeof v!="object") s[k]=v;
+  let f; try{ f=JSON.parse(text); }catch{ f=null; } if(f?.format=="dnh-campaign") throw new Error("That's a campaign file. The DM imports it on the Campaigns page."); if(f?.format!="dnh-character" || !f.sheet || typeof f.sheet!="object") throw new Error("That isn't a character file from this app.");
+  const s={}; for(const [k,v] of Object.entries(f.sheet)) if(["weapons","items","spells","featList","classFeats","subPlan"].includes(k)) s[k]=listOf(v).filter(x=>typeof x.name=="string"); else if(["used","shut"].includes(k)) s[k]=v && typeof v=="object" ? {...v} : {}; else if(v===null || typeof v!="object") s[k]=v;
   s.name=String(s.name||"Unnamed"); return {id:String(f.id||Date.now().toString(36)).slice(0,60), sheet:s};
 }
-const pickCharFile = done => { const i=document.createElement("input"); i.type="file"; i.accept=".json,application/json"; i.onchange=async()=>{ const f=i.files[0]; if(!f) return; try{ if(f.size>2e6) throw new Error("That file is too big."); done(readChar(await f.text())); }catch(e){ done(null, e.message); } }; i.click(); };
+const pickFile = (read,max,done) => { const i=document.createElement("input"); i.type="file"; i.accept=".json,application/json"; i.onchange=async()=>{ const f=i.files[0]; if(!f) return; try{ if(f.size>max) throw new Error("That file is too big."); done(read(await f.text())); }catch(e){ done(null, e.message); } }; i.click(); };
+const pickCharFile = done => pickFile(readChar,2e6,done);

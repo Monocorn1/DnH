@@ -4,18 +4,18 @@ const CX_CLASSES = ["bard","cleric","druid","paladin","ranger","sorcerer","warlo
 const cx = {kind:"all", q:"", cls:"", set:"", open:new Set(["custom:Custom items","custom:Custom spells"]), turn:0};
 const cxCap = t => t[0].toUpperCase()+t.slice(1);
 const cxLoad = {
-  spells: async () => (await getJson(SRD+(cx.kind=="spells" && cx.cls ? `classes/${cx.cls}/spells` : "spells"),true)).results.map(x=>({id:"spells/"+x.index, name:x.name, n:x.level, group:LEVELS[x.level], sub:LEVELS[x.level].replace("Cantrips","Cantrip")})).sort((a,b)=>a.n-b.n || a.name.localeCompare(b.name)),
+  spells: async () => (await spellList()).filter(x=>cx.kind!="spells" || !cx.cls || x.classes.includes(cx.cls)).map(x=>({id:"spells/"+x.key, name:x.name, n:x.lv, group:LEVELS[x.lv], sub:LEVELS[x.lv].replace("Cantrips","Cantrip")})),
   items: async () => (await itemLists(cx.kind=="items" && cx.set ? [cx.set] : ["items","magicitems"])).map(x=>({id:x.key, name:x.name, group:x.group, sub:x.sub})),
   effects: async () => (await getJson(SRD+"conditions",true)).results.map(x=>({id:"conditions/"+x.index, name:x.name, group:"Conditions", sub:"Condition"})).sort((a,b)=>a.name.localeCompare(b.name))
 };
-const cxSite = k => k=="items" ? "Open5e" : "the D&D 5e API";
+const cxSite = k => k=="effects" ? "the D&D 5e API" : "Open5e";
 const cxRow = (x,tag) => `<details class="cxr" data-cx="${esc(x.id)}"><summary><b>${esc(x.name)}</b><small>${esc(tag ? [tag,x.sub].filter(Boolean).join(" · ") : x.sub||"")}</small></summary><div class="cxb"></div></details>`;
 views.Compendium = () => { queueMicrotask(cxDraw);
   const opt=(l,now)=>l.map(([v,t])=>`<option value="${v}" ${v==now?"selected":""}>${t}</option>`).join("");
   return `<div class="cx"><div class="cxkinds" role="group" aria-label="What to search">${CX_KINDS.map(([k,t])=>`<button type="button" data-cxk="${k}" aria-pressed="${k==cx.kind}">${t}</button>`).join("")}</div>
   ${cx.kind=="custom" ? brewTop() : ""}<div class="cxfind"><input type="search" id="cxq" placeholder="Search by name" aria-label="Search by name" autocomplete="off" value="${esc(cx.q)}">${cx.kind=="spells" ? `<select data-cxf="cls" aria-label="Class">${opt([["","All classes"],...CX_CLASSES.map(c=>[c,cxCap(c)])],cx.cls)}</select>` : cx.kind=="items" ? `<select data-cxf="set" aria-label="Kind of item">${opt([["","All items"],["items","Equipment"],["magicitems","Magic items"]],cx.set)}</select>` : ""}</div>
   <p class="cxinfo" role="status"></p><div id="cxl"></div>
-  <small class="cxsrc">2014 rules. Spells and conditions from the <a href="https://www.dnd5eapi.co" target="_blank" rel="noopener">D&D 5e API</a>, items from <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>. SRD 5.1 content © Wizards of the Coast, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small></div>`; };
+  <small class="cxsrc">2024 rules. Spells and items from <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>, conditions from the <a href="https://www.dnd5eapi.co" target="_blank" rel="noopener">D&D 5e API</a>. SRD 5.2 content © Wizards of the Coast, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small></div>`; };
 async function cxDraw(){
   const t=++cx.turn, info=$(".cxinfo"), out=$("#cxl"); if(!out) return;
   const kinds=cx.kind=="custom" ? [] : cx.kind=="all" ? ["spells","items","effects"] : [cx.kind], wait=setTimeout(()=>{ if(t==cx.turn) info.textContent="Loading…"; },150);
@@ -33,18 +33,18 @@ async function cxDraw(){
 const cxFacts = l => `<dl>${l.filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 async function cxDetail(id){
   if(id.startsWith("custom/")) return brewDetail(id.slice(7));
-  if(id.startsWith("spells/")){ const r=await getJson(SRD+id,true), s=fromSrd(r);
-    return cxFacts([["Level",s.level ? `${LEVELS[s.level]} ${s.school.toLowerCase()}` : `${s.school} cantrip`],["Casting time",s.time+(s.ritual?" (ritual)":"")],["Range",s.range],["Components",s.comp],["Duration",s.dur+(s.conc && !/concentration/i.test(s.dur)?" (concentration)":"")],["Saving throw",s.save],["Attack",s.hit?"Spell attack roll":""],[s.dtype=="healing"?"Healing":"Damage",s.dmg && [s.dmg.replace("MOD","spellcasting modifier"),s.dtype=="healing"?"":s.dtype].filter(Boolean).join(" ")],["Classes",(r.classes||[]).map(c=>c.name).join(", ")]])
-      +`<p>${esc(s.desc)}</p>`+(s.higher?`<p><b>At higher levels.</b> ${esc(s.higher)}</p>`:""); }
-  if(id.startsWith("conditions/")) return `<p>${esc(plain([].concat((await getJson(SRD+id,true)).desc||[]).join("\n")))}</p>`;
+  if(id.startsWith("spells/")){ const r=await getJson(OPEN5E+id+"/",true), s=fromSpell(r);
+    return cxFacts([["Level",s.level ? `${LEVELS[s.level]} ${s.school.toLowerCase()}` : `${s.school} cantrip`],["Casting time",s.time+(s.ritual?" (ritual)":"")],["Range",s.range],["Components",s.comp],["Duration",s.dur+(s.conc && !/concentration/i.test(s.dur)?" (concentration)":"")],["Saving throw",s.save],["Attack",s.hit?"Spell attack roll":""],[s.dtype=="healing"?"Healing":"Damage",s.dmg && [s.dmg.replace("MOD","spellcasting modifier"),s.dtype=="healing"?"":s.dtype].filter(Boolean).join(" ")+(s.dice2?`, then ${Object.values(s.dice2)[0]} ${s.dtype2}`:"")],["Classes",(r.classes||[]).map(c=>c.name).join(", ")]])
+      +`<p>${esc(s.desc)}</p>`+(s.higher?`<p><b>${higherName(s.level)}.</b> ${esc(s.higher)}</p>`:""); }
+  if(id.startsWith("conditions/")) return `<p>${esc(plain((await getJson(SRD+id,true)).description))}</p>`;
   const x=await getJson(OPEN5E+id+"/",true), w=x.weapon, a=x.armor, desc=plain(x.desc);
-  return cxFacts([["Kind",[x.category?.name,x.rarity?.name].filter(Boolean).join(", ")],["Attunement",x.requires_attunement ? x.attunement_detail||"Required" : ""],["Damage",w && [w.damage_dice,w.damage_type?.name.toLowerCase()].filter(Boolean).join(" ")],["Properties",w && (w.properties||[]).filter(p=>p.property).map(p=>p.property.name+(p.detail?` (${p.detail})`:"")).join(", ")],
+  return cxFacts([["Kind",[x.category?.name,x.rarity?.name].filter(Boolean).join(", ")],["Attunement",x.requires_attunement ? x.attunement_detail||"Required" : ""],["Damage",w && [w.damage_dice,w.damage_type?.name.toLowerCase()].filter(Boolean).join(" ")],["Properties",w && weaponProps(w).join(", ")],
     ["AC",a && a.ac_display],["Strength needed",a && a.strength_score_required ? String(a.strength_score_required) : ""],["Stealth",a && a.grants_stealth_disadvantage ? "Disadvantage" : ""],["Weight",+x.weight ? +x.weight+" lb" : ""],["Cost",+x.cost ? +x.cost+" gp" : ""]])+(desc?`<p>${esc(desc)}</p>`:"");
 }
 document.addEventListener("toggle", async e => { const el=e.target, {cx:id,cxg}=el.dataset||{};
   if(cxg!==undefined && el.isConnected){ el.open ? cx.open.add(cxg) : cx.open.delete(cxg); return; }
   if(!id || !el.open) return; const b=el.querySelector(".cxb"); if(b.dataset.ok) return;
-  b.textContent="Loading…"; try{ b.innerHTML=await cxDetail(id); b.dataset.ok=1; } catch(err){ b.textContent=await netError(err, cxSite(/items\//.test(id)?"items":"")); } }, true);
+  b.textContent="Loading…"; try{ b.innerHTML=await cxDetail(id); b.dataset.ok=1; } catch(err){ b.textContent=await netError(err, cxSite(id.startsWith("conditions/")?"effects":"")); } }, true);
 document.addEventListener("input", e => { if(e.target.id=="cxq"){ cx.q=e.target.value; clearTimeout(cx.wait); cx.wait=setTimeout(cxDraw,120); } });
 document.addEventListener("change", e => { const f=e.target.dataset.cxf; if(f){ cx[f]=e.target.value; cxDraw(); } });
 document.addEventListener("click", e => { const b=e.target.closest("[data-cxk]"); if(b){ cx.kind=b.dataset.cxk; render(); $(`[data-cxk="${cx.kind}"]`).focus({preventScroll:true}); } });

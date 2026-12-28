@@ -75,19 +75,20 @@ const pBox = (v,label) => `<div><b>${esc(v)}</b><span>${label}</span></div>`;
 const pSec = (id,title,inner) => inner ? `<details data-psec="${id}" ${partyOpen.has(id)?"open":""}><summary>${title}</summary>${inner}</details>` : "";
 const pText = t => t?.trim?.() ? `<p class="ptx">${esc(t)}</p>` : "";
 const partySheet = c => safely(c, s => {
-  const h=hpOf(s), dc=autoText("dc"), wp=listOf(s.weapons), sp=listOf(s.spells), it=listOf(s.items), pro=k=>["","prof","expert"][s["p-"+k]]||"";
+  const h=hpOf(s), dc=autoText("dc"), wp=allWeapons(), sp=listOf(s.spells), it=listOf(s.items), pro=k=>["","prof","expert"][s["p-"+k]]||"";
   const slots=ORD.map((o,i)=>slotMax(i+1) ? `<span>${o} <b>${slotLeft(i+1)}/${slotMax(i+1)}</b></span>` : "").join("");
   const byLevel=[0,...ORD.map((_,i)=>i+1)].map(n=>{ const l=sp.filter(x=>+x.level==n).sort((a,b)=>String(a.name).localeCompare(String(b.name))); return l.length ? `<p><i>${n?ORD[n-1]:"Cantrips"}:</i> ${l.map(x=>`<span class="${ready(x)?"":"pdim"}">${esc(x.name)}</span>`).join(", ")}</p>` : ""; }).join("");
   const coins=["pp","gp","ep","sp","cp"].filter(k=>numOf(s[k])).map(k=>`${numOf(s[k])} ${k.toUpperCase()}`).join(" · ");
-  return `<h2>${esc(s.name||"Unnamed character")}</h2><p class="psub">${lineOf(s)}${s.background?" · "+esc(s.background):""}${s.insp?" · Inspired":""}</p>
+  return `<h2>${esc(s.name||"Unnamed character")}</h2><p class="psub">${lineOf(s)}${s.subcls?" · "+esc(s.subcls):""}${s.background?" · "+esc(s.background):""}${s.insp?" · Heroic Inspiration":""}</p>
   <div class="php"><b>HP ${h.text}</b>${hpBar(h.hp,h.max)}${s.dOk||s.dBad ? `<span>Death saves: ${+s.dOk||0} successes, ${+s.dBad||0} failures</span>` : ""}</div>
   <div class="pgrid">${pBox(val("ac"),"AC")}${pBox(sgn(val("init")),"Initiative")}${pBox(s.speed||"–","Speed")}${pBox(val("passive"),"Passive perception")}${pBox(sgn(val("prof")),"Proficiency")}${pBox(numOf(s.dc)??dc,"Spell save DC")}</div>
   <div class="pgrid">${ABI.map(([a,n])=>pBox(sgn(abiMod(a)),`${n.slice(0,3)} ${numOf(s[a])??10}`)).join("")}</div>
-  ${pSec("p-weapons","Weapons",wp.map(w=>`<div class="prow"><b>${esc(w.name||"Weapon")}</b> <span>${[w.atk&&flat(w.atk),w.dmg,w.type,w.range].filter(Boolean).map(esc).join(" · ")}</span>${pText(w.fx)}</div>`).join(""))}
+  ${pSec("p-weapons","Weapons",wp.map(w=>`<div class="prow"><b>${esc(w.name||"Weapon")}</b> <span>${[w.atk&&flat(w.atk),w.dmg,w.type,w.range,w.mastery].filter(Boolean).map(esc).join(" · ")}</span>${pText(w.fx)}</div>`).join(""))}
   ${pSec("p-spells","Spells and slots",(slots?`<p class="pslots">${slots}</p>`:"")+byLevel)}
   ${pSec("p-saves","Saving throws and skills",`<div class="pcols">${ABI.map(([a,n])=>`<span class="${pro("sv-"+a)}">${n} save <b>${sgn(val("sv-"+a))}</b></span>`).join("")}</div><div class="pcols">${SKILLS.map(([n])=>`<span class="${pro("sk-"+n)}">${n} <b>${sgn(val("sk-"+n))}</b></span>`).join("")}</div>`)}
   ${pSec("p-items","Items and currency",(coins?`<p>${coins}</p>`:"")+it.map(x=>`<div class="prow"><b>${esc(x.name||"Item")}</b>${qtyOf(x)!=1?" × "+qtyOf(x):""} <span>${[x.eq&&"Equipped",x.on&&"Attuned"].filter(Boolean).join(" · ")}</span>${pText(x.desc)}</div>`).join(""))}
-  ${pSec("p-feats","Features and proficiencies",pText(s.feats)+pText(s.profs)+pText(s.langs))}`; });
+  ${pSec("p-featlist","Feats",listOf(s.featList).map(f=>`<div class="prow"><b>${esc(f.name||"Feat")}</b> <span>${esc(featInfo(f))}</span>${pText(f.desc)}</div>`).join(""))}
+  ${pSec("p-feats","Features and proficiencies",listOf(s.classFeats).map(f=>`<div class="prow"><b>${esc(f.name||"Feature")}</b> <span>Level ${esc(f.level)}</span></div>`).join("")+pText(s.feats)+pText(s.profs)+pText(s.langs))}`; });
 function fillParty(box){
   const c=partyFind(box.dataset.pid), body=box.firstElementChild, y=box.scrollTop;
   body.innerHTML=c ? partySheet(c) : `<p>This character was deleted.</p>`; box.scrollTop=y;

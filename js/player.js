@@ -1,20 +1,21 @@
 // stranica za igrače: ista jezgra kao kod DM-a, ali svoji tabovi i više likova
 const notesView = views.Notes;
 for(const k in views) delete views[k];
-Object.assign(views, {Characters:charsView, "Character sheet":sheetView, Combat:combatView, Items:itemsView, Notes:notesView});
+Object.assign(views, {Characters:charsView, "Character sheet":sheetView, Combat:combatView, Items:itemsView, Notes:notesView, NPCs:peopleView});
 Object.assign(ICONS, {
   Characters:ICONS.Players,
   "Character sheet":"M5 3h14v18H5zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8.500 15a3.500 3.500 0 0 1 7 0M8.500 18h7",
   Combat:ICONS.Encounters,
   Items:"M8 8V6a4 4 0 0 1 8 0v2M6 8h12a2 2 0 0 1 2 2v11H4V10a2 2 0 0 1 2-2zM4 14h16M10 13v3h4v-3"
 });
-// otvoreni lik živi u D.sheet, D.notes i D.noteFolders, a čuva se u D.chars
+// otvoreni lik živi u D.sheet i u listama iz OWN, a čuva se u D.chars
 let cur = null;
-const keepCur = () => { if(cur) Object.assign(cur, {sheet:sheet(), notes:D.notes, noteFolders:D.noteFolders}); };
+const OWN = ["notes","noteFolders","npcs","npcFolders"], ownOf = x => Object.fromEntries(OWN.map(k=>[k, x?.[k]||[]])); // privatno: DM ovo ne vidi
+const keepCur = () => { if(cur) Object.assign(cur, {sheet:sheet(), ...ownOf(D)}); };
 pack = () => { keepCur(); return {chars:D.chars}; };
 const place = v => { try{ if(v===undefined) return JSON.parse(sessionStorage.getItem(STORE+"-open")); sessionStorage.setItem(STORE+"-open", JSON.stringify(v)); }catch{ return null; } };
 function useChar(c){
-  keepCur(); cur=c; D.sheet=c ? c.sheet : undefined; D.notes=c ? c.notes : []; D.noteFolders=c ? c.noteFolders : [];
+  keepCur(); cur=c; D.sheet=c ? c.sheet : undefined; Object.assign(D, ownOf(c));
   openedParts.clear(); draft=null;
 }
 function openChar(c){ useChar(c); tab="Character sheet"; render(); scrollTo(0,0); }
@@ -46,8 +47,8 @@ function charsView(){
   return `<div class="chars"><h2>Your characters</h2>${l.length ? `<div class="chlist">${l.map(charCard).join("")}</div>` : `<p>You don't have a character yet. Create your first one to start.</p>`}<div class="two"><button type="button" class="p" data-chnew>New character</button><button type="button" data-chimp>Import from file</button></div>${mineView()}${CLOUD?`<button type="button" class="link" data-chjoin>Join another campaign with a link</button>`:""}<p id="chmsg" role="status"></p></div>`;
 }
 const newChar = () => entryBox({list:D.chars, i:-1, what:"character", go:"Create", after:()=>openChar(D.chars.at(-1)),
-  body: () => wf({},"name","Character name")+`<label class="fl w-fx"><select name="cls">${choices(CLASSES,"")}</select><span>Class</span></label><label class="fl w-fx"><select name="race">${choices(RACES,"")}</select><span>Race</span></label>`+wf({level:"1"},"level","Level",`inputmode="numeric" maxlength="2" data-num="u" data-low="1" data-top="20"`)+(CLOUD && mine.length ? `<label class="fl w-fx"><select name="camp">${campChoices(only())}</select><span>Campaign</span></label>` : ""),
-  read: n => { const {name,cls,race,level,camp}=n; for(const k in n) delete n[k]; Object.assign(n, {id:newId(), sheet:{name,cls,race,level:level||"1"}, notes:[], noteFolders:[], camp:camp||null}); }});
+  body: () => wf({},"name","Character name")+`<label class="fl w-fx"><select name="cls">${choices(CLASSES,"")}</select><span>Class</span></label><label class="fl w-fx"><select name="race">${choices(SPECIES,"")}</select><span>Species</span></label>`+wf({level:"1"},"level","Level",`inputmode="numeric" maxlength="2" data-num="u" data-low="1" data-top="20"`)+(CLOUD && mine.length ? `<label class="fl w-fx"><select name="camp">${campChoices(only())}</select><span>Campaign</span></label>` : ""),
+  read: n => { const {name,cls,race,level,camp}=n; for(const k in n) delete n[k]; Object.assign(n, {id:newId(), sheet:{name,cls,race,level:level||"1"}, ...ownOf(), camp:camp||null}); }});
 document.addEventListener("change", e => { const s=e.target.closest("[data-chcamp]"); if(!s) return; const i=s.dataset.chcamp; D.chars[i].camp=s.value||null; save(); render(); $(`[data-chcamp="${i}"]`)?.focus({preventScroll:true}); });
 // DM je možda odobrio zahtjev dok stranica nije bila otvorena
 document.addEventListener("visibilitychange", async () => { if(document.hidden || !CLOUD || !user || tab!="Characters" || $("dialog[open]")) return; const was=JSON.stringify(mine); try{ await loadMine(); }catch{ return; } if(was!=JSON.stringify(mine) && tab=="Characters" && !$("dialog[open]")) render(); });
@@ -59,20 +60,20 @@ document.addEventListener("click", e => {
   else if(e.target.closest("[data-chjoin]")) askLink();
   else if(e.target.closest("[data-chexp]")) saveCharFile(D.chars[e.target.closest("[data-chexp]").dataset.chexp]);
   else if(e.target.closest("[data-chimp]")) pickCharFile((c,err) => { if(err){ $("#chmsg").textContent=err; return; }
-    if(D.chars.some(x=>x.id==c.id)) c.id=newId(); const n={...c, notes:[], noteFolders:[], camp:only()}; tidy(n); D.chars.push(n); save(); render(); $("#chmsg").textContent=`${c.sheet.name} imported.`; });
+    if(D.chars.some(x=>x.id==c.id)) c.id=newId(); const n={...c, ...ownOf(), camp:only()}; tidy(n); D.chars.push(n); save(); render(); $("#chmsg").textContent=`${c.sheet.name} imported.`; });
 });
 
 // podaci iz ranijih verzija: slobodan tekst postaje izbor ili broj, prazna oružja otpadaju
 function tidy(c){
-  const s=c.sheet ??= {}, same=(v,l)=>l.find(x=>x.toLowerCase()==String(v||"").trim().toLowerCase()) ?? v; c.id ??= newId(); c.notes ??= []; c.noteFolders ??= []; if(CLOUD && c.camp===undefined) c.camp=only(); // likovi preneseni iz browsera
+  const s=c.sheet ??= {}, same=(v,l)=>l.find(x=>x.toLowerCase()==String(v||"").trim().toLowerCase()) ?? v; c.id ??= newId(); Object.assign(c, ownOf(c)); if(CLOUD && c.camp===undefined) c.camp=only(); // likovi preneseni iz browsera
   if(s.weapons) s.weapons=s.weapons.filter(w=>Object.values(w).some(Boolean));
   if(s.treasure?.trim()) (s.items ??= []).push({name:"Treasure", qty:"1", lb:"", desc:s.treasure.trim(), eq:false, att:false, on:false});
-  delete s.treasure; s.cls=same(s.cls,CLASSES[""]); s.race=same(s.race,Object.values(RACES).flat());
+  delete s.treasure; s.cls=same(s.cls,CLASSES[""]); s.race=same(s.race,Object.values(SPECIES).flat());
   for(const k of ["hd","hdMax","ac","init","level"]) if(s[k]){ const n=numOf(s[k]); s[k]=n===null ? "" : String(k=="level" ? Math.max(1,Math.min(20,n)) : n); }
 }
 onLoad = () => {
   if(!D.chars){ // do sada je postojao samo jedan lik
-    const s=D.sheet||{}, used=["name","cls","level","race","hpMax","hp","feats","str","dex","con","int","wis","cha"].some(k=>s[k]) || ["weapons","items","spells"].some(k=>s[k]?.some(x=>x.name)) || D.notes.length;
+    const s=D.sheet||{}, used=["name","cls","level","race","hpMax","hp","feats","str","dex","con","int","wis","cha"].some(k=>s[k]) || ["weapons","items","spells","featList"].some(k=>s[k]?.some(x=>x.name)) || D.notes.length;
     D.chars=used ? [{sheet:s, notes:D.notes, noteFolders:D.noteFolders}] : [];
   }
   D.chars.forEach(tidy); cur=null; tab="Characters";
@@ -85,7 +86,7 @@ cloudRead = async () => {
   const [rows,own] = await Promise.all([sb.from("characters").select("id,sheet,campaign_id").eq("owner_id",user.id).order("created_at").order("id"), sb.from("user_data").select("data").eq("user_id",user.id).maybeSingle(), loadMine()]);
   const list=okay(rows), data=okay(own)?.data; if(!list.length && !data) return null;
   sent.sheets=new Map(list.map(r=>[r.id, JSON.stringify(r.sheet)])); sent.camps=new Map(list.map(r=>[r.id, r.campaign_id])); sent.notes=JSON.stringify(data?.notes);
-  return {chars:list.map(r=>({id:r.id, sheet:r.sheet, camp:r.campaign_id, notes:data?.notes?.[r.id]?.notes||[], noteFolders:data?.notes?.[r.id]?.noteFolders||[]}))};
+  return {chars:list.map(r=>({id:r.id, sheet:r.sheet, camp:r.campaign_id, ...ownOf(data?.notes?.[r.id])}))};
 };
 // kampanja ide zasebno od sheeta: ako je u međuvremenu obrisana, lik ostaje bez nje umjesto da čuvanje stane
 const setCamp = async c => { const put=to=>sb.from("characters").update({campaign_id:to}).eq("owner_id",user.id).eq("id",c.id);
@@ -94,7 +95,7 @@ const setCamp = async c => { const put=to=>sb.from("characters").update({campaig
   if(error) throw error; sent.camps.set(c.id, c.camp??null); };
 cloudWrite = async () => {
   const {chars}=pack(), now=new Map(chars.map(c=>[c.id, JSON.stringify(c.sheet)])), changed=chars.filter(c=>sent.sheets.get(c.id)!==now.get(c.id)), gone=[...sent.sheets.keys()].filter(id=>!now.has(id));
-  const notes=Object.fromEntries(chars.map(c=>[c.id, {notes:c.notes, noteFolders:c.noteFolders}])), text=JSON.stringify(notes);
+  const notes=Object.fromEntries(chars.map(c=>[c.id, ownOf(c)])), text=JSON.stringify(notes);
   if(changed.length){ okay(await sb.from("characters").upsert(changed.map(c=>({owner_id:user.id, id:c.id, sheet:JSON.parse(now.get(c.id))})), {onConflict:"owner_id,id"})); changed.forEach(c=>{ sent.sheets.set(c.id, now.get(c.id)); if(!sent.camps.has(c.id)) sent.camps.set(c.id,null); }); }
   for(const c of chars) if((c.camp??null)!==sent.camps.get(c.id)) await setCamp(c);
   if(gone.length){ okay(await sb.from("characters").delete().eq("owner_id",user.id).in("id",gone)); gone.forEach(id=>{ sent.sheets.delete(id); sent.camps.delete(id); }); }

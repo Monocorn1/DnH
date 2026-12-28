@@ -1,7 +1,7 @@
 /* izbor kampanje */
-.camps{max-width:900px;margin-inline:auto}.camps h2{margin-top:4px}.camps>.p{margin-top:12px;min-height:46px}
-.camp{position:relative;display:flex}.clean .camp .pcard,.mobile.clean #app .camp .pcard{min-height:76px;padding-right:92px}
-.clean .camp .trash{top:8px;right:8px;width:36px;height:36px;padding:7px}.clean .camp .pen{right:46px}
+.camps{max-width:900px;margin-inline:auto}.camps h2{margin-top:4px}.cnew{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.clean .cnew button{min-height:46px;flex:0 1 auto}#cmsg:empty{display:none}
+.camp{position:relative;display:flex}.clean .camp .pcard,.mobile.clean #app .camp .pcard{min-height:76px;padding-right:130px}
+.clean .camp .trash{top:8px;right:8px;width:36px;height:36px;padding:7px}.clean .camp .pen{right:46px}.clean .camp .save{right:84px}
 .ptext .wait{font-size:15px;color:var(--acc)}
 #camp{text-align:center;margin:-4px 0 10px;color:var(--acc);font-size:20px;overflow-wrap:anywhere}#camp:empty,.mobile #camp{display:none}
 .copyl{display:grid;gap:8px}.clean .copyl button{min-height:46px}

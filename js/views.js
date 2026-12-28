@@ -63,11 +63,19 @@ const ICONS = {
   Dice:"M12 2l9 5v10l-9 5-9-5V7zM12 7l5 9H7z",
   Users:"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"};
 let beforeRender = () => {}, tabList = () => [...Object.keys(views).filter(t=>t!="Users"), ...(isAdmin ? ["Users"] : [])], tabNote = () => "", tabName = t => t;
+// na telefonu stane šest: ako ih je više, četiri glavna i More; na računaru se vide svi u redu
+const BAR = ["Sessions","Notes","Players","Encounters"], SHORT = {"Character sheet":"Sheet"};
+const tabBtn = (t,cls="") => `<button data-t="${t}" class="${cls}" aria-selected="${t==tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t]}"/></svg><span class="long">${esc(tabName(t))}</span><span class="short">${esc(SHORT[t]||tabName(t))}</span></button>`;
+function navHtml(tabs){
+  if(tabs.length<7) return tabs.map(t=>tabBtn(t)).join("");
+  const rest=tabs.filter(t=>!BAR.includes(t)), on=rest.includes(tab), news=rest.some(t=>tabName(t)!=t);
+  return tabs.map(t=>tabBtn(t,BAR.includes(t)?"":"xtra")).join("")+`<button type="button" data-more aria-expanded="false" aria-selected="${on}" class="${news?"news":""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? ICONS[tab] : "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"}"/></svg><span class="short">${on ? esc(tab) : "More"}</span></button><div class="more">${rest.map(t=>tabBtn(t)).join("")}</div>`;
+}
 function render(){
   beforeRender(); const tabs=tabList(); $(".drop").style.display = tabs.length ? "" : "none";
-  $("nav").innerHTML = tabs.map(t=>`<button data-t="${t}" aria-selected="${t==tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[t]}"/></svg>${esc(tabName(t))}</button>`).join("");
+  $("nav").innerHTML = navHtml(tabs);
   const html = views[tab]();
-  $(".burger b").textContent = tab; $(".burger b").dataset.note = tabNote();
+  $("#where").innerHTML = tabs.length ? [tab,tabNote()].filter(Boolean).map((x,i)=>i ? esc(x) : `<b>${esc(x)}</b>`).join(" · ") : "";
   $("#app").dataset.tab = tab;
   $("#view").innerHTML = tab=="NPCs" || tab=="Notes" || tab=="Encounters" ? html : `<div class="box">${html}</div>`;
   steppers();

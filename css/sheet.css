@@ -108,7 +108,7 @@ dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin
 .clean .qty button{width:42px;height:42px;padding:0;font-size:22px;line-height:1;touch-action:manipulation}
 .totals{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:0 2px 10px}.sheet5 .totals span{font-size:15px}.sheet5 .totals .warn{color:var(--acc);font-weight:700}
 .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.clean .wbox .chk input{width:22px;height:22px;accent-color:var(--acc)}
-.mobile .jump{top:68px;padding-top:0}.mobile .sheet5 :is(.vital,.abis,.part){scroll-margin-top:56px}
+
 /* Spells */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.clean .two button{min-height:46px}
 .lvl{margin-bottom:10px}.lvl>summary{display:flex;align-items:center;cursor:pointer;list-style:none;border-top:1px solid var(--line)}.lvl>summary::-webkit-details-marker{display:none}.lvl .slot{flex:1;min-width:0;border:0}.lvl>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 14px 0 12px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}.lvl[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.two.first{margin:0 0 12px}.slot .cant{white-space:nowrap}
@@ -141,7 +141,7 @@ dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin
 .chface{flex:none;display:grid;place-items:center;width:52px;height:52px;border:2px solid var(--acc);border-radius:50%;background:var(--sheet);color:var(--acc);font-size:24px;font-weight:700}
 .chtext{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;overflow-wrap:anywhere}.chtext b{font-size:19px}.chtext span{font-size:15px;color:var(--muted,var(--ink))}.chtext progress{width:100%;height:9px;margin-top:4px;accent-color:var(--acc)}
 .clean .ch .trash{top:8px;right:8px;width:36px;height:36px;padding:7px}
-.burger b[data-note]:not([data-note=""])::after{content:" · " attr(data-note);font-weight:400;color:var(--muted,currentColor)}.burger b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 .clean .ch .trash.exp{right:46px}.clean .chopen{padding-right:92px}#chmsg:empty{display:none}
 /* kampanja lika na ekranu Characters */
 .ch.hascamp{flex-wrap:wrap}.clean .hascamp .chopen{flex:1 1 100%}
@@ -150,3 +150,36 @@ dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin
 .chars .two~.hint{margin-top:10px}
 .chars [data-chjoin]{display:block;margin:12px auto 0;padding:8px}
 .werr:empty{display:none}
+
+/* brzi unos i klase custom čarolije */
+.paste,.scls{grid-column:1/-1;min-width:0;border:1px solid var(--line,var(--acc));border-radius:10px;padding:10px;margin:0}
+.paste summary{cursor:pointer;font-weight:bold}
+.paste textarea{width:100%;min-height:110px;margin:8px 0}
+.paste p{margin:8px 0 0}.paste p:empty{display:none}
+.scls{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px}
+.scls legend{padding:0 6px;font-size:.9em}
+.scls .chk{grid-column:auto}
+
+/* level up */
+.lvbar{grid-column:1/-1}.clean .lvup{width:100%;min-height:46px}.lvmsg{margin:6px 0 0;text-align:center}.lvmsg:empty{display:none}
+.lvl-up h2:focus{outline:none}.lvl-up h3{margin:14px 0 6px}.lvl-up>button:not(.lvundo),.lvsub>button{width:100%;min-height:46px;margin-top:8px}
+.lvpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.clean .lvpick button{min-height:84px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;padding:8px 6px}.lvpick b{font-size:18px}.lvpick small{font-size:13px;font-weight:normal}.lvpick small b{font-size:inherit}
+.clean .lvpick [aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px;opacity:1}
+.lvnum{margin:10px 0;padding-left:20px}.lvnum li{margin:4px 0}.lvtx{white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 0}
+.lvl-up details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.lvl-up summary{font-weight:bold;cursor:pointer}
+.lvsub .fl{margin-top:10px}.lverr:empty{display:none}.clean .lvundo{width:100%;min-height:44px;margin-top:8px;background:none;border-color:transparent;text-decoration:underline;font-weight:normal}
+.lvbook{border-top:1px solid var(--line);margin-top:14px}.lvform .fl{margin-top:8px;display:block}.clean .lvform button.p{width:100%;min-height:46px;margin-top:10px}
+.lvask{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:10px 0}.lvask p{margin:0}
+.lvown{list-style:none;padding:0;margin:8px 0}.lvown li{display:flex;align-items:center;gap:8px;margin:4px 0}.lvown li b{flex:1;overflow-wrap:anywhere}.clean .lvown button{min-height:40px}.lvlater{margin:12px 0 6px;font-size:16px}
+/* short rest */
+.rests{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srhp{display:flex;justify-content:space-between;font-size:18px;margin:12px 0}.srest>button{width:100%;min-height:46px}.srest [role=status] p{margin:8px 0}.srslots{display:flex;flex-wrap:wrap;gap:8px}.clean .srslots button{min-height:44px;min-width:64px}
+
+/* NPCs igrača: jedan ispod drugog na telefonu, više kolona na širem ekranu */
+.cards.people,.mobile .cards.people{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.clean .cards.people .met{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:100%;padding:12px 44px 12px 12px;text-align:left}
+.met b{font-size:18px;overflow-wrap:anywhere}.clean .people .met small{font-weight:400;font-size:15px;color:var(--muted,var(--ink));overflow-wrap:anywhere}
+.clean .people .met span{align-self:stretch;max-width:none;margin:0;text-align:left;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:400;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.mood{font-style:normal;display:inline-block;margin-right:8px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;color:var(--ink)}.mood.friendly{border-color:#7fb77e;color:#a5d6a3}.mood.hostile{border-color:#d9705f;color:#f0978a}
+.clean .cards.people .trash{top:6px;right:6px;width:34px;height:34px;padding:6px}
+dialog.npcf textarea{width:100%;min-height:140px;margin:0}.npcf .fl select{width:100%;margin:0;font-size:16px}.npcf h2{margin-top:0}

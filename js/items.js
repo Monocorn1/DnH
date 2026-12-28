@@ -16,7 +16,7 @@ const drawItems = () => { $("#ilist").innerHTML=itemsBody(); };
 const check = (x,k,label) => `<label class="chk"><input type="checkbox" name="${k}" ${x[k]?"checked":""}> ${label}</label>`;
 // polja dijele igrač i DM-ov custom predmet; DM nema količinu ni equipped, ali ima vrstu
 const itemFields = (x,dm) => wf(x,"name","Item",`placeholder="Rope, 50 ft"`)+(dm ? wf(x,"type","Kind and rarity",`placeholder="Weapon, rare"`) : wf({qty:x.qty??"1"},"qty","Quantity",`inputmode="numeric" maxlength="5" data-num="u"`))+wf(x,"lb","Weight of one (lb)",`inputmode="decimal" maxlength="7" placeholder="0"`)
-    +`<label class="fl w-fx"><textarea name="desc" placeholder="What it does, where it came from…">${esc(x.desc||"")}</textarea><span>Description (optional)</span></label>`+(dm?"":check(x,"eq","Equipped"))+check(x,"att","Requires attunement");
+    +`<label class="fl w-fx"><textarea name="desc" placeholder="What it does, where it came from…">${esc(x.desc||"")}</textarea><span>Description (optional)</span></label>`+gearFields(x)+(dm?"":check(x,"eq","Equipped"))+check(x,"att","Requires attunement");
 const readItem = (n,f,dm) => { n.att=f.elements.att.checked; if(dm) return; n.qty=String(qtyOf(n)); n.eq=f.elements.eq.checked; if(!n.att) n.on=false; };
 const itemBox = i => entryBox({list:items(), i, what:"item", after:drawItems, body:x=>itemFields(x), read:(n,f)=>readItem(n,f)});
 const itemsView = () => `<div class="sheet5 solo">
@@ -32,13 +32,21 @@ document.addEventListener("click", e => {
   if(t2=="eq" || t2=="on") x[t2]=!x[t2]; else x.qty=String(Math.max(0, qtyOf(x)+(t2=="more"?1:-1)));
   drawItems(); $(`[data-t2="${t2}"][data-i="${i}"]`).focus({preventScroll:true}); save();
 });
-const ownItem = x => ({key:"hb-"+x.id, name:x.name, qty:"1", lb:x.lb||"", desc:[x.type,x.desc].filter(Boolean).join("\n"), eq:false, att:!!x.att, on:false});
-const findItems = () => pickBox({title:"Find items", what:"items", site:"Open5e", value:"", after:()=>{ drawItems(); save(); },
-  credit:`Items from <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>. SRD 5.1 content © Wizards of the Coast, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.`,
-  filters:[["","All items"],["items","Equipment"],["magicitems","Magic items"],...customFilter("items")],
+const ownItem = x => ({key:"hb-"+x.id, name:x.name, qty:"1", lb:x.lb||"", desc:[x.type,x.desc].filter(Boolean).join("\n"), eq:false, att:!!x.att, on:false, base:x.base||"", plus:x.plus||""});
+const itemFull = async x => x.own ? ownItem(x.own) : fromOpen5e(await getJson(OPEN5E+x.key+"/",true));
+const myItem = x => items().find(o=>o.key && x.key.endsWith("/"+o.key)) || oldCopy(items(),x.key.split("/")[1]);
+const itemCard = (n,x) => cardFacts([["Kind",x.own ? "" : x.group.replace(/^Magic: /,"")],["Weight",lbOf(n) ? lb(lbOf(n))+" lb" : ""],["Attunement",n.att ? "Required" : ""]])+(n.desc ? `<p class="pre">${esc(n.desc)}</p>` : "<p>No description.</p>");
+const ITEM_LISTS = [["","All items"],["items","Equipment"],["magicitems","Magic items"]];
+const findItems = () => pickBox({title:"Find items", what:"items", site:"Open5e", value:[...ITEM_LISTS,...customFilter("items")].some(f=>f[0]===sheet().itemPick) ? sheet().itemPick : "", chose:v=>{ sheet().itemPick=v; save(); },
+  card: async x => itemCard(await itemFull(x),x), more:(x,a)=>/^Have/.test(a) ? "Add another" : a, dropAsk:x=>{ const q=qtyOf(myItem(x)||{}); return q>1 ? `Remove all ${q}?` : "Sure?"; },
+  drop: x => { const o=myItem(x); if(!o) return ""; items().splice(items().indexOf(o),1); save(); return `${o.name} removed.`; }, after:()=>{ drawItems(); save(); },
+  credit:`2024 rules. Items from <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>. SRD 5.2 content © Wizards of the Coast, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.`,
+  filters:[...ITEM_LISTS,...customFilter("items")],
   none: customNone("items"),
   load: async v => { const own=(await customList("item")).map(x=>({key:"custom/hb-"+x.id, name:x.name, group:"Custom items", sub:x.type||"Custom", own:x}));
     return v=="custom" ? own : [...own, ...await itemLists(v?[v]:["items","magicitems"])]; },
-  added: x => { const it=items().find(o=>o.key && x.key.endsWith("/"+o.key)); return it ? "Have "+qtyOf(it) : ""; },
+  added: x => { const it=items().find(o=>o.key && x.key.endsWith("/"+o.key)); return it ? "Have "+qtyOf(it) : oldCopy(items(),x.key.split("/")[1]) ? "Update to 2024" : ""; },
   pick: async x => { const have=items().find(o=>o.key && x.key.endsWith("/"+o.key)); if(have){ have.qty=String(qtyOf(have)+1); save(); return `${have.name}: you now have ${have.qty}.`; }
-    const n=x.own ? ownItem(x.own) : fromOpen5e(await getJson(OPEN5E+x.key+"/")); items().push(n); save(); return `${n.name} added.`; }});
+    const n=await itemFull(x), old=oldCopy(items(),n.key);
+    if(old){ Object.assign(old,{key:n.key, name:n.name, lb:n.lb, desc:n.desc, base:n.base, att:n.att, on:n.att && !!old.on}); save(); return `${n.name} updated to the 2024 rules.`; }
+    items().push(n); save(); return `${n.name} added.`; }});

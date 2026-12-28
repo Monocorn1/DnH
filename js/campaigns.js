@@ -49,7 +49,7 @@ async function openCamp(c){
   if(!await open_(user)){ const why=$("#msg").textContent; showCamps(); say(why); return false; }
   at(c.id); scrollTo(0,0); if(CLOUD){ loadPeople(); loadBrew(); } return true;
 }
-tabList = () => camp ? ["Campaigns", ...Object.keys(views).filter(t=>t!="Campaigns" && (t!="Users" || isAdmin))] : [];
+tabList = () => camp ? ["Campaigns", ...Object.keys(views).filter(t=>t!="Campaigns" && t!="Users"), ...(isAdmin ? ["Users"] : [])] : [];
 tabNote = () => camp?.name||"";
 beforeRender = () => { if(!camp) tab="Campaigns"; $("#camp").textContent=camp?.name||""; };
 
@@ -75,9 +75,10 @@ const askChoice = (html,btns) => new Promise(done => {
 const campNote = c => { const l=crowd.filter(m=>m.campaign_id==c.id), n=l.filter(m=>m.status=="approved").length, w=l.filter(m=>m.status=="waiting").length;
   return CLOUD ? `<span>${n==1?"1 player":n+" players"}${w?` · <b class="wait">${w} waiting for approval</b>`:""}</span>` : ""; };
 const PEN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>`;
+const DOWN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
 const campsView = () => `<div class="camps"><h2>Your campaigns</h2>${camps.length ? `<div class="plist">${camps.map((c,i)=>`<div class="camp"><button type="button" class="pcard" data-camp="${i}" aria-label="Open ${esc(c.name)}"><span class="pface" aria-hidden="true">${esc(c.name.trim().slice(0,1).toUpperCase())}</span><span class="ptext"><b>${esc(c.name)}</b>${campNote(c)}</span></button>
-  <button type="button" class="trash pen" data-cren="${i}" title="Rename" aria-label="Rename ${esc(c.name)}">${PEN}</button><button type="button" class="trash" data-cdel="${i}" title="Delete" aria-label="Delete ${esc(c.name)}">${BIN}</button></div>`).join("")}</div>` : `<p>You don't have a campaign yet. Create your first one to start.</p>`}
-  <button type="button" class="p" data-cnew>New campaign</button></div>`;
+  <button type="button" class="trash save" data-cexp="${i}" title="Export" aria-label="Export ${esc(c.name)}">${DOWN}</button><button type="button" class="trash pen" data-cren="${i}" title="Rename" aria-label="Rename ${esc(c.name)}">${PEN}</button><button type="button" class="trash" data-cdel="${i}" title="Delete" aria-label="Delete ${esc(c.name)}">${BIN}</button></div>`).join("")}</div>` : `<p>You don't have a campaign yet. Create your first one to start.</p>`}
+  <div class="cnew"><button type="button" class="p" data-cnew>New campaign</button><button type="button" data-cimp>Import campaign</button></div><p id="cmsg" role="status"></p></div>`;
 
 // jedan prozor za ime: nova, preimenovanje i potvrda brisanja; go vraća grešku ili ništa
 function campBox({title,label,value="",text="",btn,go}){
@@ -101,6 +102,8 @@ document.addEventListener("click", e => {
   if(o){ if(o.disabled) return; document.querySelectorAll("[data-camp]").forEach(b=>b.disabled=true); say("Loading…"); openCamp(camps[o.dataset.camp]); }
   else if(r) renameCamp(camps[r.dataset.cren]);
   else if(x) deleteCamp(camps[x.dataset.cdel]);
+  else if(e.target.closest("[data-cexp]")) exportCamp(camps[e.target.closest("[data-cexp]").dataset.cexp], e.target.closest("[data-cexp]"));
+  else if(e.target.closest("[data-cimp]")) pickFile(readCampFile,20e6,(f,err) => { if(err) $("#cmsg").textContent=err; else importCamp(f); });
   else if(e.target.closest("[data-cnew]")) campBox({title:"New campaign", label:"Campaign name", btn:"Create", go:async name => { const c=await makeCamp(name); if(CLOUD){ edits++; camps.push(c); } await openCamp(c); }});
   else if(e.target.closest("[data-copyto]")) copyTo(draft.l, structuredClone(draft.item));
 });
@@ -123,4 +126,53 @@ function copyTo(l,item){
     catch(err){ b.disabled=false; out.textContent="Couldn't copy: "+await netWords(err.message); } });
   box.addEventListener("cancel", e=>{ e.preventDefault(); e.stopPropagation(); close(); }); box.addEventListener("keydown", e=>e.stopPropagation());
   document.body.append(box); box.showModal();
+}
+
+// kampanja kao fajl: sve što DM čuva u njoj i custom predmeti i čarolije; bez igračevih naloga, invitea i adrese servera
+async function exportCamp(c,b){
+  b.disabled=true; $("#cmsg").textContent="Preparing the file…"; let why="";
+  try{ const {custom,...data}={...blank(), ...await readCamp(c.id)};
+    const own=CLOUD ? okay(await sb.from("homebrew").select("id,kind,data").eq("campaign_id",c.id).order("created_at")).map(fromRow) : custom||[];
+    const now=new Date(), day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,"0")).join("-");
+    saveFile({format:"dnh-campaign", v:1, name:c.name, saved:now.toISOString(), data:{...data, custom:own}}, c.name, " campaign "+day);
+    why=`${c.name} exported. Keep the file somewhere safe.`; }
+  catch(e){ why="Couldn't export: "+await netWords(e.message); }
+  b.disabled=false; if($("#cmsg")) $("#cmsg").textContent=why;
+}
+// iz fajla prolazi samo oblik koji aplikacija poznaje; brojevi u borbi moraju biti brojevi
+const plainText = v => v===null || v===undefined || typeof v=="object" ? "" : String(v);
+const flatten = o => Object.fromEntries(Object.entries(o).filter(([k,v])=>k!="__proto__" && (v===null || typeof v!="object")));
+const named = (l,more=()=>({})) => listOf(l).map(x=>({...flatten(x), name:plainText(x.name), ...("notes" in x && {notes:plainText(x.notes)}), ...("folder" in x && {folder:plainText(x.folder)}), ...more(x)}));
+const cleanEntries = l => listOf(l).map(a=>Object.fromEntries(Object.entries(flatten(a)).map(([k,v])=>[k,plainText(v)])));
+const cleanMonster = m => ({...flatten(m), name:plainText(m.name), folder:plainText(m.folder), ...Object.fromEntries(SECTIONS.filter(([k])=>k in m).map(([k])=>[k,cleanEntries(m[k])]))});
+function readCampFile(text){
+  let f; try{ f=JSON.parse(text); }catch{ f=null; }
+  if(f?.format=="dnh-character") throw new Error("That's a character file. Import it on the Players tab, inside a campaign.");
+  if(f?.format!="dnh-campaign" || !f.data || typeof f.data!="object") throw new Error("That isn't a campaign file from this app.");
+  if(+f.v>1) throw new Error("This file is from a newer version of the app. Update the app first.");
+  const x=f.data, num=(v,low=0)=>Math.max(low,Math.round(+v)||0), folders=l=>named(l).filter(o=>plainText(o.id)).map(o=>({id:String(o.id), name:o.name}));
+  const data={...blank(), npcFolders:folders(x.npcFolders), noteFolders:folders(x.noteFolders), folders:folders(x.folders), notes:named(x.notes), npcs:named(x.npcs), monsters:listOf(x.monsters).map(cleanMonster),
+    sessions:named(x.sessions, o=>({date:plainText(o.date)}))};
+  data.localParty=listOf(x.localParty).flatMap(c=>{ try{ return [{owner_id:"local", ...readChar(JSON.stringify({format:"dnh-character", id:c.id, sheet:c.sheet}))}]; }catch{ return []; } });
+  const here=new Set(CLOUD ? [] : data.localParty.map(pid)); // borac ostaje vezan samo za lika koji je zaista tu
+  data.enc=named(x.enc, o=>({ac:num(o.ac), hp:num(o.hp), max:num(o.max,1), ini:o.ini==="" || isNaN(o.ini) ? "" : +o.ini, bonus:Math.round(+o.bonus)||0, cond:plainText(o.cond), pc:!!o.pc, ...("temp" in o && {temp:num(o.temp)}), ...(o.sb && typeof o.sb=="object" && {sb:cleanMonster(o.sb)}), ...(Array.isArray(o.atk) && {atk:cleanEntries(o.atk)}), pid:here.has(o.pid) ? o.pid : undefined}));
+  data.fight=!!x.fight && data.enc.length>0; data.turn=Math.min(num(x.turn),Math.max(0,data.enc.length-1)); data.round=num(x.round,1);
+  if(!CLOUD) data.inParty=Object.fromEntries(Object.entries(x.inParty && typeof x.inParty=="object" ? x.inParty : {}).filter(([k,v])=>here.has(k) && typeof v=="boolean"));
+  const ids=new Set();
+  const custom=listOf(x.custom).filter(o=>["item","spell"].includes(o.kind) && plainText(o.name)).map(o=>{ let id=plainText(o.id); if(!/^[\w-]{1,60}$/.test(id) || ids.has(id)) id="c"+Date.now().toString(36)+d(1e9); ids.add(id);
+    const obj=v=>v && typeof v=="object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(flatten(v)).map(([k,t])=>[k,plainText(t)])) : null, dice=obj(o.dice), dice2=obj(o.dice2);
+    return {...flatten(o), id, name:plainText(o.name), ...(o.kind=="spell" && {level:Math.min(9,num(o.level))}), ...(Array.isArray(o.cls) && {cls:o.cls.filter(c=>CASTERS.includes(c))}), ...(dice && {dice}), ...(dice2 && {dice2})}; });
+  return {name:plainText(f.name).trim().slice(0,60)||"Imported campaign", data, custom};
+}
+// uvijek nova kampanja, nikad preko postojeće
+function importCamp(f){
+  const n=(l,one,many)=>l.length ? `${l.length} ${l.length==1?one:many||one+"s"}` : "", taken=new Set(camps.map(c=>c.name.trim().toLowerCase()));
+  let name=f.name, i=2; while(taken.has(name.toLowerCase())) name=`${f.name.slice(0,54)} (${i++})`;
+  const what=[n(f.data.sessions,"session"),n(f.data.notes,"note"),n(f.data.npcs,"NPC"),n(f.data.monsters,"monster"),n(f.custom,"custom item or spell","custom items and spells"),CLOUD?"":n(f.data.localParty,"player character")].filter(Boolean).join(", ");
+  campBox({title:"Import campaign", label:"Campaign name", value:name, btn:"Import", text:`<p>${what ? "In this file: "+esc(what)+"." : "This campaign file is empty."}</p><p>It's added as a new campaign. Your other campaigns stay as they are.${CLOUD?" Invite your players to it again; they bring their own characters.":""}</p>`,
+    go:async name => { let c;
+      try{ c=await makeCamp(name); await writeCamp(c.id, CLOUD ? f.data : {...f.data, custom:f.custom}); if(CLOUD && f.custom.length) okay(await sb.from("homebrew").insert(f.custom.map(x=>toRow(x,c.id)))); }
+      catch(e){ if(c){ try{ if(CLOUD) await sb.from("campaigns").delete().eq("id",c.id); else { localStorage.removeItem(campKey(c.id)); camps=camps.filter(x=>x.id!=c.id); keepLocal(); } }catch{} }
+        return e?.name=="QuotaExceededError" ? "There isn't enough space in this browser for this campaign." : "Couldn't import: "+await netWords(e.message); }
+      if(CLOUD){ edits++; camps.push(c); } await openCamp(c); }});
 }

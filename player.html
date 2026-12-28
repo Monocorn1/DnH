@@ -6,6 +6,12 @@
 <title>Dungeons and Helpers: Player</title>
 <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#36241c">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DnH Player">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/mobile.css">
@@ -16,7 +22,8 @@
 <body><main>
 <div class="top"><div class="modes" role="group" aria-label="Layout"><button type="button" data-mode="desktop" title="Desktop" aria-label="Desktop layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13.5" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button type="button" data-mode="mobile" title="Mobile" aria-label="Mobile layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></button></div>
 </div>
-<h1>Dungeons and Helpers</h1>
+<h1 class="brand" aria-label="Dungeons and Helpers"><img src="icons/book.svg" alt="" width="48" height="56"><span aria-hidden="true"><b>Dungeons</b><i>and Helpers</i></span></h1>
+<div class="orn" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M20 1l6 6-6 6-6-6zM5 4.500L7.500 7 5 9.500 2.500 7zM35 4.500L37.500 7 35 9.500 32.500 7z"/></svg></div>
 <form id="auth" class="box login" hidden>
  <div class="as" role="group" aria-label="Log in as"><a href="player.html" aria-current="page">Player</a><a href="index.html">DM</a></div>
  <h2>Log in</h2>
@@ -48,12 +55,13 @@
 <p id="msg" role="status"></p>
 <div id="app" hidden>
  <div class="drop">
- <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><b></b></button>
- <nav class="row" id="menu"></nav>
+ <p class="where" id="where"></p>
+ <nav class="row" id="menu" aria-label="Tabs"></nav>
  </div>
  <section id="view"></section>
  <div class="row"><small id="st"></small><a id="swap" href="index.html" hidden>Open the DM page</a><button id="out">Log out</button></div>
 </div>
+<div id="install" class="login" hidden><button type="button">Install the app</button></div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
@@ -69,8 +77,14 @@
 <script src="js/lookup.js"></script>
 <script src="js/combat.js"></script>
 <script src="js/items.js"></script>
+<script src="js/gear.js"></script>
+<script src="js/feats.js"></script>
 <script src="js/spells.js"></script>
+<script src="js/levelup.js"></script>
+<script src="js/rest.js"></script>
+<script src="js/people.js"></script>
 <script src="js/player.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/install.js"></script>
 </body>
 </html>

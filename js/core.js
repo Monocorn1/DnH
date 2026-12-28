@@ -4,7 +4,7 @@ const PLAYER_PAGE = document.documentElement.dataset.app=="player";
 const packLink = o => btoa(JSON.stringify(o)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 function readLink(text){
   const m=String(text||"").match(/#join=([\w-]+)/); if(!m) return null;
-  try{ const o=JSON.parse(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))); return SERVER_RE.test(o.u) && KEY_RE.test(o.k) ? {u:o.u, k:o.k, i:/^\w{8,64}$/.test(o.i||"") ? o.i : "", dm:!!o.dm} : null; }catch{ return null; }
+  try{ const o=JSON.parse(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))); return SERVER_RE.test(o.u) && KEY_RE.test(o.k) ? {u:o.u, k:o.k, i:/^\w{8,64}$/.test(o.i||"") ? o.i : "", dm:!!o.dm, app:!!o.a} : null; }catch{ return null; }
 }
 const stash = (k,v) => { try{ if(v===undefined) return localStorage.getItem(k); v===null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch{} return null; };
 let server=null; try{ const o=JSON.parse(stash("dmsto-server")); if(o && SERVER_RE.test(o.u) && KEY_RE.test(o.k)) server=o; }catch{}
@@ -13,7 +13,7 @@ if(location.hash.startsWith("#join=")){
   const l=readLink(location.hash); badLink=!l;
   if(l && l.dm==PLAYER_PAGE) location.replace((PLAYER_PAGE?"index.html":"player.html")+location.hash); // link za drugu stranicu
   else { history.replaceState(null,"",location.pathname+location.search); // adresa ostaje čista
-    if(l && (!server || server.u==l.u || confirm("This link connects the app to a different server than before. Continue?"))){ server={u:l.u,k:l.k}; stash("dmsto-server",JSON.stringify(server)); stash("dmsto-offline",null); if(l.i) stash("dmsto-invite",l.i); } }
+    if(l && (!server || server.u==l.u || confirm("This link connects the app to a different server than before. Continue?"))){ const known=l.app && server; server={u:l.u,k:l.k}; stash("dmsto-server",JSON.stringify(server)); if(!known) stash("dmsto-offline",null); /* ikona na iPhoneu nosi link pri svakom otvaranju */ if(l.i) stash("dmsto-invite",l.i); } }
 }
 addEventListener("hashchange", () => { if(location.hash.startsWith("#join=")) location.reload(); }); // link otvoren u već otvorenoj stranici
 const linkParams = new URLSearchParams(location.hash.slice(1));

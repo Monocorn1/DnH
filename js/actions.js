@@ -96,7 +96,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if(dlg) escDraft();
     else { pend.delete(D[el.dataset.l][note]); render(); $(`[data-note="${note}"]`).focus(); }
-  } else if(e.key=="Enter" && !e.shiftKey && el.matches("textarea, input:not([type=file])") && el.id!="vnew" && !el.matches(".edit textarea")){
+  } else if(e.key=="Enter" && !e.shiftKey && el.matches("textarea, input:not([type=file])") && el.id!="vnew" && !el.matches(".edit textarea, .npcf textarea")){
     e.preventDefault();
     if(dlg) dlg.querySelector('[data-a="addDraft"]').click();
     else { $(`[data-a="saveNote"][data-i="${note}"]`).click(); $(`[data-note="${note}"]`).focus(); }

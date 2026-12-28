@@ -7,7 +7,7 @@ function layout(){
   const mobile = view ? view=="mobile" : narrow.matches;
   document.documentElement.classList.toggle("mobile", mobile);
   // "desktop" na telefonu: šira stranica umanjena na ekran
-  document.querySelector("meta[name=viewport]").content = view=="desktop" && screen.width<600 ? "width=900" : "width=device-width,initial-scale=1";
+  document.querySelector("meta[name=viewport]").content = view=="desktop" && screen.width<600 ? "width=900" : "width=device-width,initial-scale=1,viewport-fit=cover";
   document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.mode=="mobile")==mobile));
 }
 document.querySelectorAll(".modes button").forEach(b => b.onclick = () => { view=b.dataset.mode; try{ localStorage.setItem("dmsto-view", view); }catch{} layout(); });

@@ -3,14 +3,16 @@
 **Dungeons and Helpers** is a helper app for Dungeons & Dragons Dungeon Masters (DMs).
 It keeps sessions, notes, players, NPCs, encounters and dice rolls in one place.
 
-Version: **0.0.4**
+Version: **0.0.5**
+
+Rules: **D&D 5e, 2024 edition**. Monsters from the 2014 rules can still be picked in the Monster list.
 
 ## Features
 
 - **Campaigns**: run several side by side, each with its own sessions, notes, NPCs, monsters, battle and players
 - **Sessions and Notes** with `@name` links to NPCs; notes can go in folders
 - **Players**: your players' characters, live through accounts or imported from files; add the party to a battle with one tap
-- **Player page**: several characters each with a sheet, combat, spells and slots, items and notes
+- **Player page**: several characters each with a sheet, combat, spells and slots, items, notes and the NPCs they have met
 - **NPCs** in folders, including a permanent BigBad folder
 - **Monster list** from Open5e, by challenge rating or name search, which fills in the card for you (needs internet)
 - **Full monster stat blocks**: abilities, traits, actions, reactions and legendary actions, with click-to-roll attacks, damage and saving throws
@@ -25,11 +27,22 @@ Unzip and keep the folders together. The DM opens `index.html`, players open `pl
 Without accounts everything is saved in that browser only. A player exports a character to a file on the
 Characters screen; the DM imports it on the Players tab. Importing a newer file of the same character updates it.
 
+## Install it as an app
+
+On the hosted site, open the page and tap **Install the app** at the bottom. On Android and in Chrome or Edge on a computer
+the browser asks and adds it to the home screen; on iPhone and in Firefox for Android the button shows the steps.
+Installed apps update by themselves and open without internet; accounts, invites and searches still need it.
+This needs the hosted site, not the unzipped files.
+
 ## Project structure
 
 ```
 index.html        DM page
 player.html       player page
+*.webmanifest     app name and icons for installing
+sw.js             lets the installed app open offline
+icons/            app icon
+js/install.js     Install the app button
 css/base.css      layout and components
 css/theme.css     colors and fonts
 css/mobile.css    phone layout
@@ -58,8 +71,13 @@ js/campaigns.js   DM campaigns: switching, copying cards
 css/campaigns.css
 js/compendium.js  DM search for spells, items and conditions
 css/compendium.css
-js/lookup.js      spell and item search (D&D 5e API, Open5e)
+js/lookup.js      spell and item search (Open5e)
 js/items.js       player item list
+js/gear.js        equipped weapons, armor and shields on the character sheet
+js/feats.js       feats on the character sheet
+js/levelup.js     level up window for players
+js/rest.js        short rest for players
+js/people.js      NPCs a player keeps track of
 js/player.js      player page: characters and tabs
 js/auth.js        login, invites, approval and offline use
 ```
@@ -86,7 +104,7 @@ commit a server address or key to this repository.
 
 ## Monster, spell and item data
 
-Monsters and items come from the free [Open5e](https://open5e.com) API, spells and conditions from the [D&D 5e API](https://www.dnd5eapi.co). It includes material from the System Reference
+Monsters, spells and items come from the free [Open5e](https://open5e.com) API, conditions from the [D&D 5e API](https://www.dnd5eapi.co). It includes material from the System Reference
 Documents 5.1 and 5.2 by Wizards of the Coast LLC, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) and reformatted for this app.
 Under "All books", other publishers' monsters come under their own open licenses, listed on Open5e.
