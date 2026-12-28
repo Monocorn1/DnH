@@ -30,7 +30,7 @@ const hpOf = s => { const max=numOf(s.hpMax), hp=numOf(s.hp) ?? max, t=numOf(s.h
 const safely = (c,fn) => { try{ return peek({sheet:c.sheet||{}},fn); }catch(e){ return `<p>This character can't be shown.</p>`; } };
 const partyCard = c => safely(c, s => { const h=hpOf(s);
   const id=esc(pid(c)), on=inParty(c), here=D.enc.some(x=>x.pid==pid(c));
-  return `<div class="pwrap"><button type="button" class="pcard ${h.hp===0?"down":""}" data-party="${id}"><span class="pface" aria-hidden="true">${esc((String(s.name||"?")).trim().slice(0,1).toUpperCase())}</span><span class="ptext"><b>${esc(s.name||"Unnamed character")}</b><span>${lineOf(s)}</span><span class="pnum">AC ${val("ac")} · HP ${h.text}</span>${hpBar(h.hp,h.max)}</span></button><div class="pacts"><button type="button" data-pin="${id}" aria-pressed="${on}">${on?"In the party":"Not in the party"}</button><button type="button" data-pfight="${id}" ${here?"disabled":""}>${here?"In battle":"To battle"}</button>${CLOUD?"":`<button type="button" class="pdel" data-pdel="${id}">Delete</button>`}</div></div>`; });
+  return `<div class="pwrap"><button type="button" class="pcard ${h.hp===0?"down":""}" data-party="${id}"><span class="pface" aria-hidden="true">${esc((String(s.name||"?")).trim().slice(0,1).toUpperCase())}</span><span class="ptext"><b>${esc(s.name||"Unnamed character")}</b><span>${lineOf(s)}</span><span class="pnum">AC ${val("ac")} · HP ${h.text}</span>${hpBar(h.hp,h.max)}</span></button><div class="pacts"><button type="button" data-pin="${id}" aria-pressed="${on}">${on?"In the party":"Not in the party"}</button><button type="button" data-pfight="${id}" ${here?"disabled":""}>${here?"In battle":"To battle"}</button></div>${CLOUD?"":`<button type="button" class="trash" data-pdel="${id}" title="Delete" aria-label="Delete ${esc(s.name||"character")}">${BIN}</button>`}</div>`; });
 function partyList(){
   if(!CLOUD) return group().length ? `<div class="plist">${group().map(partyCard).join("")}</div>` : `<p>No players yet. Ask your players to export their characters on the player page and send you the file, then import it here.</p>`;
   if(partyNote) return `<p>${esc(partyNote)}</p>`;
@@ -38,7 +38,8 @@ function partyList(){
   const who=(people||[]).filter(p=>p.approved); if(!who.length) return `<p>No approved players yet. Approve them on the Users tab.</p>`;
   return who.map(p=>{ const l=party.filter(c=>c.owner_id==p.id); return `<h3>${esc(p.name||p.email)}</h3>${l.length ? `<div class="plist">${l.map(partyCard).join("")}</div>` : `<p class="pnone">No character in this campaign yet.</p>`}`; }).join("");
 }
-function drawParty(){ const el=$("#party"); if(el) el.innerHTML=partyList(); const box=$("dialog.party"); if(box) fillParty(box); }
+heroes = () => group().map(c=>({name:String(c.sheet?.name||""), attr:`href="#" data-party="${esc(pid(c))}"`}));
+function drawParty(){ repaint(); const el=$("#party"); if(el) el.innerHTML=partyList(); const box=$("dialog.party"); if(box) fillParty(box); }
 // u družini je po pravilu prvi lik svakog odobrenog igrača; DM to može promijeniti
 const allowed = c => !CLOUD || (people||[]).some(p=>p.id==c.owner_id && p.approved);
 const inParty = c => (D.inParty||{})[pid(c)] ?? (!CLOUD || party.find(x=>x.owner_id==c.owner_id)===c);

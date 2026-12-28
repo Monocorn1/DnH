@@ -85,7 +85,7 @@ document.addEventListener("click", e => {
     if(draft.l=="npcs") oneBoss(draft.item); if(draft.l=="monsters") openF.add(D.folders.some(f=>f.id===draft.item.folder) ? draft.item.folder : "unassigned"); if(draft.l=="npcs") openF.add(isBB(draft.item) ? "bigbad" : D.npcFolders.some(f=>f.id===draft.item.folder) ? draft.item.folder : "npc-unassigned"); if(draft.l=="enc" && D.fight) sortEnc(); draft=null; save(); render(); return; }
   addNote=""; acts[a](i,b.dataset.l); if(D.fight && (a=="addM"||a=="addPCs")) sortEnc(); save(); render(); if(a=="addPCs") $(".ini")?.focus();
 });
-document.addEventListener("cancel", e => { if(e.target.tagName=="DIALOG" && !e.target.matches(".wbox,.ask")){ e.preventDefault(); escDraft(); } }, true);
+document.addEventListener("cancel", e => { if(e.target.tagName=="DIALOG" && !e.target.matches(".wbox,.ask,.party")){ e.preventDefault(); escDraft(); } }, true);
 document.addEventListener("toggle", e => { if(draft && e.target.classList.contains("bs")) draft[e.target.classList.contains("nt")?"openN":"open"]=e.target.open; }, true);
 document.addEventListener("toggle", e => { const n=D[e.target.dataset?.l]?.[e.target.dataset?.n]; if(n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
 // Enter = save, Shift+Enter = new line, Esc = discard

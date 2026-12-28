@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.6 - 2026-12-28
+
+- Options tab on both pages: text size from 80% to 170%, three fonts (Fantasy, Book, Fountain pen) and four themes (Tavern, Red wine, Old forest, Night watch), saved per device
+- Text is smaller by default; make it larger in Options
+- On computers the tabs are a bar with icons, like on phones, spaced by groups, and everything inside the tabs now matches it
+- On phones the player's bar has Sheet, Combat, Items and More, with the rest under More
+- `@name` links now reach players' characters too, in Notes, Sessions and NPC descriptions: the DM opens the character sheet, a player sees a small card with name, level, species and class
+- Death saves appear only at 0 HP and clear as soon as the character has HP again
+- Short rest and Long rest side by side, New note and New folder in one row on phones, Edit buttons lined up, and a bin instead of the wide Delete button on the Players tab
+- The link to the other page and Log out are only on the Characters and Campaigns screens
+- Servers need `supabase/upgrade-0.0.6.sql` for players to link each other; it adds one function and changes no data, and without it everything else works
+
 ## 0.0.5 - 2026-12-28
 
 - No database change: servers on 0.0.4 keep working as they are

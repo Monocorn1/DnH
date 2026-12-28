@@ -94,6 +94,7 @@ const tmpHp = () => { const t=numOf(sheet().hpTemp); return t>0 ? ` +${t} temp` 
 // u borbi se samo čita; mijenja se na sheetu
 const fixed = (v,label,cls="") => `<div class="cell ${cls}"><output>${esc(v)}</output><span>${label}</span></div>`;
 // isti blok stoji na sheetu i u borbi
+const dying = () => numOf(sheet().hp)===0; // death saves se vide samo na 0 HP
 const vitals = (more="", battle=false) => `<div class="vital">
    ${battle ? fixed(val("ac"),"Armor class","shield")+fixed(sgn(val("init")),"Initiative")+fixed(sheet().speed||"–","Speed") : `${big(auto("ac","Armor class"),"Armor class","shield")}${big(auto("init","Initiative"),"Initiative")}${big(inp("speed","Speed",dash),"Speed")}`}
    <div class="hp"><button type="button" data-x="hp" data-n="-1" aria-label="Lose 1 HP">−</button>
@@ -101,7 +102,7 @@ const vitals = (more="", battle=false) => `<div class="vital">
     <button type="button" data-x="hp" data-n="1" aria-label="Gain 1 HP">+</button></div>
    ${more}
    ${battle ? "" : `${big(inp("hpTemp","Temporary HP",digits+dash),"Temporary HP")}${big(auto("hd","Hit dice left"),`Hit dice<em data-die>${dieName()}</em>`)}${big(auto("hdMax","Hit dice total"),"Total dice")}`}
-   <div class="cell death">${saves3("dOk","Successes")}${saves3("dBad","Failures")}<span>Death saves</span></div>
+   <div class="cell death" ${dying()?"":"hidden"}>${saves3("dOk","Successes")}${saves3("dBad","Failures")}<span>Death saves</span></div>
    ${battle ? "" : `<div class="rests"><button type="button" class="rest" data-c="short">Short rest</button><button type="button" class="rest" data-c="long">Long rest</button></div><p class="hint rested" role="status"></p>`}
   </div>`;
 const JUMP = [["vital","HP"],["abis","Abilities"],["p-info","Details"],["p-saves","Saves"],["p-skills","Skills"],["p-weapons","Weapons"],["p-armor","AC"],["p-prof","Proficiencies"],["p-featlist","Feats"],["p-feats","Features"]];
@@ -136,12 +137,18 @@ function changeHp(n){
   const s=sheet(), max=numOf(s.hpMax), now=numOf(s.hp) ?? max ?? 0;
   if(n<0){ const t=Math.max(0,numOf(s.hpTemp)??0), eat=Math.min(t,-n); if(eat) s.hpTemp=String(t-eat); n+=eat; }
   s.hp=String(Math.max(0, max===null || n<=0 ? now+n : Math.max(now, Math.min(max, now+n))));
-  const back=now==0 && +s.hp>0 && (s.dOk || s.dBad); if(back) s.dOk=s.dBad=0;
   for(const k of ["hp","hpTemp"]){ const el=$(`[data-s="${k}"]`); if(el) el.value=s[k]??""; }
   if($("#tmp")) $("#tmp").textContent=tmpHp();
-  if(back) document.querySelectorAll('[data-x="death"]').forEach(m => { m.dataset.v=0; m.setAttribute("aria-pressed",false); });
+  showDeath();
+}
+// čim ima HP, death saves nestanu i počinju ispočetka
+function showDeath(){
+  const s=sheet(), box=$(".death"); if(numOf(s.hp)>0 && (s.dOk || s.dBad)) s.dOk=s.dBad=0;
+  if(!box) return; box.hidden=!dying();
+  box.querySelectorAll(".mark").forEach(m => { const on=+m.dataset.n<=(s[m.dataset.k]||0); m.dataset.v=+on; m.setAttribute("aria-pressed",on); });
 }
 function recalc(){
+  showDeath();
   if($("#slots")) $("#slots").innerHTML=slotRows();
   const up=$(".lvup"); if(up){ up.textContent=levelText(); up.disabled=levelOf()>19; }
   if($("#wlist")) $("#wlist").innerHTML=wlist(); if($("#acnote")) $("#acnote").textContent=acNote();
@@ -153,7 +160,7 @@ document.addEventListener("input", e => {
   if(e.target.dataset.num) onlyNumber(e.target);
   const {s}=e.target.dataset; if(!s) return;
   sheet()[s]=e.target.value;
-  save(); recalc();
+  recalc(); save();
 });
 document.addEventListener("click", e => {
   const b=e.target.closest("[data-x]"); if(!b) return;

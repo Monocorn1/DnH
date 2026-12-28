@@ -1,22 +1,22 @@
 /* mobilni dizajn (klasa .mobile na <html>) */
 .mobile body,.mobile .clean body{padding:0}
 .mobile main,.mobile .clean main{padding:12px 10px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-radius:0;box-shadow:none;min-height:100vh;min-height:100dvh}
-.mobile h1{font-size:26px}
+.mobile h1{font-size:calc(26px*var(--fs))}
 .mobile .box,.mobile .clean .box{padding:8px}
 .mobile .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mobile .cards.mon,.mobile .cards.enc{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mobile .row:has(>.die){display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
 .mobile .die{width:100%;max-width:96px;padding:4px 0}
 .mobile .die svg{width:64px;height:64px}
-.mobile #res{font-size:56px}
+.mobile #res{font-size:calc(56px*var(--fs))}
 .mobile .row input[type=number]{width:72px}
-.mobile .folder summary button{font-size:14px;padding:2px 6px}
+.mobile .folder summary button{font-size:calc(14px*var(--fs));padding:2px 6px}
 .mobile .note summary span{max-width:calc(100% - 120px)}
 .mobile dialog,.mobile dialog[aria-label]{max-height:92vh;max-height:92dvh}
 .mobile dialog[aria-label]:not(:has(>.cb)){width:96vw;max-width:96vw}
 .mobile dialog input:not([type=number],[type=file],[type=date]){width:100%}
 /* ispod 16px iPhone zumira stranicu kad klikneš u polje */
-.mobile input,.mobile textarea,.mobile select,.mobile dialog[aria-label] :is(input,textarea,select){font-size:16px}
+.mobile input,.mobile textarea,.mobile select,.mobile dialog[aria-label] :is(input,textarea,select){font-size:max(16px,calc(16px*var(--fs)))}
 
 .mobile main{max-width:430px}
 .mobile .top{margin:0 0 4px}
@@ -34,8 +34,8 @@ dialog.beasts,.mobile dialog.beasts[aria-label]{width:min(440px,94vw)}
 .beasts .row{flex-wrap:wrap}.beasts input{flex:1;min-width:150px;width:auto}.beasts .info{margin:8px 0}.beasts .info:empty{display:none}
 .beasts .found{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;max-height:56vh;overflow:auto;padding:2px}.beasts .found button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
 .pickrow{display:flex;gap:6px;align-items:stretch;min-width:0}.pickrow>[data-key]{flex:1;min-width:0}
-.clean .beasts .pickrow .trash{position:relative;inset:auto;flex:0 0 44px;width:44px;height:auto;min-height:44px;padding:10px;align-items:center;justify-content:center}.clean .beasts .pickrow .trash.sure{flex-basis:auto;width:auto;color:var(--acc);font-weight:bold;font-size:14px}.pickrow .trash svg{height:22px}
-.pctext{overflow-wrap:anywhere}.pre{white-space:pre-line}.spfacts{margin:8px 0 12px;display:grid;gap:4px}.spfacts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.spfacts dt{color:var(--muted,var(--ink));font-size:14px}.spfacts dd{margin:0}
+.clean .beasts .pickrow .trash{position:relative;inset:auto;flex:0 0 44px;width:44px;height:auto;min-height:44px;padding:10px;align-items:center;justify-content:center}.clean .beasts .pickrow .trash.sure{flex-basis:auto;width:auto;color:var(--acc);font-weight:bold;font-size:calc(14px*var(--fs))}.pickrow .trash svg{height:22px}
+.pctext{overflow-wrap:anywhere}.pre{white-space:pre-line}.spfacts{margin:8px 0 12px;display:grid;gap:4px}.spfacts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}.spfacts dt{color:var(--muted,var(--ink));font-size:calc(14px*var(--fs))}.spfacts dd{margin:0}
 dialog.pcardx .wend{position:sticky;bottom:0;background:inherit;padding:8px 0}
 .beasts .folder{margin:0}.beasts .crlist{display:grid;gap:6px;margin-top:10px}
 .clean .beasts .folder button{background:var(--sheet)}.clean .beasts .folder button:hover{background:var(--hover)}
@@ -46,10 +46,10 @@ dialog.ask{width:min(320px,94vw);text-align:center}.ask .row.end{justify-content
 .login label{display:flex;flex-direction:column;gap:4px;text-align:left}.login input{width:100%}.login[hidden]{display:none}
 .row.user{justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding-bottom:8px}.row.user span{overflow-wrap:anywhere;min-width:0}
 .mobile #app[data-tab=Users] .row.user{flex-direction:row;align-items:center}.mobile #app[data-tab=Users] .row.user>button{width:auto;order:0}
-.clean .link,.clean .link:hover,.link{background:none;border:0;box-shadow:none;color:var(--muted,var(--ink));text-decoration:underline;font-size:15px;cursor:pointer}
+.clean .link,.clean .link:hover,.link{background:none;border:0;box-shadow:none;color:var(--muted,var(--ink));text-decoration:underline;font-size:calc(15px*var(--fs));cursor:pointer}
 .ta{position:relative}.ta textarea{display:block}
 .ta-links{position:absolute;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;border-style:solid;border-color:transparent;pointer-events:none}
-.ta-links a{color:var(--acc);text-decoration:underline;pointer-events:auto;cursor:pointer}
+.ta-links a:not([href]){pointer-events:none!important}.ta-links a{color:var(--acc);text-decoration:underline;pointer-events:auto;cursor:pointer}
 .ta-pick{position:absolute;z-index:30;width:220px;max-width:100%;display:flex;flex-direction:column;padding:4px;background:var(--sheet,#e9d5a3);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px #0005}
 .mobile .ta-pick{width:100%;left:0!important}
 .ta-pick button,.clean .ta-pick button{text-align:left;border:0;background:none;width:100%;padding:6px 10px}
@@ -58,9 +58,9 @@ dialog.ask{width:min(320px,94vw);text-align:center}.ask .row.end{justify-content
 /* tabovi na telefonu: traka preko cijele širine na dnu ekrana */
 .where,nav .short,nav [data-more],nav .more{display:none}
 nav svg{display:none}
-.mobile .where{display:block;margin:0 0 10px;text-align:center;font-size:18px;color:var(--muted,var(--ink));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile .where b{color:var(--ink)}.mobile .where:empty{display:none}
+.mobile .where{display:block;margin:0 0 10px;text-align:center;font-size:calc(18px*var(--fs));color:var(--muted,var(--ink));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile .where b{color:var(--ink)}.mobile .where:empty{display:none}
 .mobile #menu{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:0;margin:0;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0005}
-.mobile #menu>button{position:relative;flex:1 1 0;min-width:0;max-width:130px;height:62px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px 2px 2px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--muted,var(--ink));font-size:clamp(11px,3.5vw,14px);line-height:1;font-weight:400;transition:color .15s}
+.mobile #menu>button{position:relative;flex:1 1 max-content;min-width:0;max-width:130px;height:62px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px 2px 2px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--muted,var(--ink));font-size:calc(clamp(11px,3.5vw,14px)*var(--fa));line-height:1;font-weight:400;transition:color .15s}
 .mobile #menu .long,.mobile #menu>.xtra{display:none}.mobile #menu .short{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:1px}
 .mobile #menu svg{display:block;width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mobile #menu>button[aria-selected=true]{color:var(--acc);background:none;font-weight:700}
@@ -69,7 +69,7 @@ nav svg{display:none}
 .mobile #menu .news::after{content:"";position:absolute;top:9px;left:calc(50% + 11px);width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
 .mobile #menu.open .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:absolute;left:0;right:0;bottom:100%;padding:14px 12px;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -14px 34px #0008;animation:up .18s ease-out}
 .mobile #menu.open .more:not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
-.mobile #menu .more button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:78px;padding:8px 4px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);font-size:clamp(12px,3.7vw,15px);font-weight:400;line-height:1.1}
+.mobile #menu .more button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:78px;padding:8px 4px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);font-size:calc(clamp(12px,3.7vw,15px)*var(--fs));font-weight:400;line-height:1.1}
 .mobile #menu .more button[aria-selected=true]{border-color:var(--acc);color:var(--acc);background:var(--sheet)}.mobile #menu.open::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:#0008}
 @keyframes up{from{transform:translateY(16px);opacity:0}}@media (prefers-reduced-motion:reduce){.mobile #menu.open .more{animation:none}}
 .mobile main:has(#app:not([hidden]) #menu button){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -96,14 +96,14 @@ nav svg{display:none}
 /* izgled po uzoru na toplu biblioteku zvukova: smeđa, krem i breskva */
 .clean h1{color:var(--ink);font-weight:400}
 .clean h2,.clean h1{letter-spacing:.01em}
-.clean h2,.clean .card b,.clean .note summary span,.clean .folder summary{font-family:'Almendra',Georgia,serif}
+.clean h2,.clean .card b,.clean .note summary span,.clean .folder summary{font-family:var(--face)}
 .clean .card b,.clean .note summary span,.clean .folder summary{font-size:1.15em}
 .clean nav button,.mobile.clean nav button{font-family:var(--ui)}
 .clean input,.clean textarea,.clean select,.clean button{border-radius:12px}
-.clean button{border-color:#c08a6c;font-weight:700}
+.clean button{border-color:var(--btn);font-weight:700}
 .clean button.p{border-color:var(--acc)}
 .clean .box,.clean .card,.clean .note,.clean .folder{border-radius:16px}
-.clean .box{border-color:#5f4335}
+.clean .box{border-color:var(--edge)}
 .clean .card,.clean .note,.clean .folder{background:var(--card);border-color:transparent}
 .clean .card:hover{border-color:var(--acc)}
 .clean .folder .card,.clean .folder .note,.clean .folder .folder{background:var(--sheet)}
@@ -111,14 +111,22 @@ nav svg{display:none}
 .clean .bigbad .zone .card{background:var(--hover);border-color:var(--line)}
 .clean .bigbad .zone .card:hover{border-color:var(--acc)}
 .clean .turn,.clean .card.turn{border-color:var(--acc);background:var(--hover)}
-html:not(.mobile).clean nav{gap:0;border-bottom:1px solid var(--line)}
-html:not(.mobile).clean nav button,html:not(.mobile).clean nav button:hover{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink);font-size:17px;font-weight:400;padding:8px 14px}
-html:not(.mobile).clean nav button:hover{color:var(--acc)}
-html:not(.mobile).clean nav button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+/* tabovi na računaru: ista ikona i ista oznaka kao na telefonu, u traci ispod zaglavlja, razmaknuti po grupama */
+html:not(.mobile) #menu{width:fit-content;max-width:100%;margin:4px auto 18px;padding:6px;gap:4px;justify-content:center;background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:0 6px 18px #0003}
+html:not(.mobile).clean #menu>button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:clamp(74px,7.4vw,104px);min-height:68px;padding:9px 8px 7px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:calc(16px*var(--fs));line-height:1.1;font-weight:400;transition:color .15s,background-color .15s}
+html:not(.mobile) #menu svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html:not(.mobile).clean #menu>button[data-more]{display:none}
+html:not(.mobile).clean #menu>button:hover{color:var(--ink);background:var(--hover)}
+html:not(.mobile).clean #menu>button[aria-selected=true]{color:var(--acc);background:var(--sheet);font-weight:700}
+html:not(.mobile) #menu>button[aria-selected=true]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+html:not(.mobile) #menu>button.grp{margin-left:21px}
+html:not(.mobile) #menu>button.grp::after{content:"";position:absolute;left:-13px;top:14px;bottom:14px;width:1px;background:var(--line);opacity:.7}
+@media(max-width:1100px){html:not(.mobile).clean #menu>button{min-width:66px;padding-inline:5px;font-size:calc(14px*var(--fs))}html:not(.mobile) #menu>button.grp{margin-left:9px}html:not(.mobile) #menu>button.grp::after{left:-7px}}
+@media(max-width:880px){html:not(.mobile) #menu>button.grp{margin-left:0}html:not(.mobile) #menu>button.grp::after{display:none}}
 
 .ubtns{display:flex;gap:8px;flex:none}.mobile #app[data-tab=Users] .ubtns button{width:auto;order:0}
 #swap{color:var(--muted,var(--ink));padding:8px}#offline{gap:4px;margin-top:0}
-#invf{display:flex;gap:8px;margin:8px 0}#invf input{flex:1;min-width:0;font-size:16px}#imsg:empty{display:none}#imsg textarea{display:block;width:100%;min-height:90px;margin-top:6px;font-size:14px;word-break:break-all}
+#invf{display:flex;gap:8px;margin:8px 0}#invf input{flex:1;min-width:0;font-size:max(16px,calc(16px*var(--fs)))}#imsg:empty{display:none}#imsg textarea{display:block;width:100%;min-height:90px;margin-top:6px;font-size:calc(14px*var(--fs));word-break:break-all}
 .wbox details{margin:12px 0}.wbox summary{padding:8px 0;cursor:pointer}.wbox details .fl{margin-top:8px}.wbox [role=status]:empty{display:none}
 
 #install.login{margin:12px 0 0;max-width:none;padding:0}.steps3{padding-left:22px;margin:0 0 12px}.steps3 li{margin:8px 0}
@@ -126,8 +134,8 @@ html:not(.mobile).clean nav button[aria-selected=true]{color:var(--acc);border-b
 /* zaglavlje: knjiga i naziv, ispod ukrasna linija; na prijavi veće i jedno ispod drugog */
 .clean .brand,.mobile.clean .brand{display:flex;align-items:center;justify-content:center;gap:14px;margin:-38px 0 0;padding:0;border:0;pointer-events:none;background:none;text-align:left;line-height:1}
 .brand img{height:64px;width:auto;flex:none;filter:drop-shadow(0 4px 8px #0007)}
-.brand span{display:grid;gap:5px}.brand b{font-size:34px;font-weight:700;color:var(--acc);letter-spacing:.01em}.brand i{font-style:normal;font-weight:400;font-size:19px;color:var(--ink);letter-spacing:.09em;padding-left:2px}
+.brand span{display:grid;gap:5px}.brand b{font-size:calc(34px*var(--fs));font-weight:700;color:var(--acc);letter-spacing:.01em}.brand i{font-style:normal;font-weight:400;font-size:calc(19px*var(--fs));color:var(--ink);letter-spacing:.09em;padding-left:2px}
 .orn{display:flex;align-items:center;gap:10px;margin:12px 0 16px}.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--head))}.orn::after{transform:scaleX(-1)}.orn svg{width:40px;height:14px;fill:var(--acc)}
-.mobile .brand img{height:52px}.mobile .brand b{font-size:28px}.mobile .brand i{font-size:16px}.mobile .orn{margin:9px 0 12px}
+.mobile .brand img{height:52px}.mobile .brand b{font-size:calc(28px*var(--fs))}.mobile .brand i{font-size:calc(16px*var(--fs))}.mobile .orn{margin:9px 0 12px}
 main:has(>.login:not(#offline,#install):not([hidden])) .brand{flex-direction:column;gap:12px;text-align:center;margin-top:-12px}main:has(>.login:not(#offline,#install):not([hidden])) .brand img{height:120px}
 .mobile.clean .brand{margin-top:-32px}main:has(>.login:not(#offline,#install):not([hidden])) .brand.brand{margin-top:-12px}

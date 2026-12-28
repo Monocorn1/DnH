@@ -1,0 +1,37 @@
+/* sadržaj tabova u istom izgledu kao traka s tabovima: ploča (--panel), u njoj udubljena polja (--inset), a otvoreno i izabrano ima istu oznaku */
+html.clean{--panel:var(--card);--inset:var(--sheet);--lift:0 6px 18px #0003}
+.clean #view>.box:not(:has(>.sheet5)),.clean .login.box{background:var(--panel);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--lift)}
+/* na ploči se tonovi zamijene, pa folderi, kartice i polja budu tamniji od nje, kao izabrani tab */
+.clean #view>.box:not(:has(>.sheet5)),.clean .login.box{--card:var(--inset);--sheet:var(--panel)}
+.clean #view dialog:not(.paper){--card:var(--panel);--sheet:var(--inset)}
+html:not(.mobile) #view>.box:not(:has(>.sheet5)){padding:18px 20px}.mobile.clean #view>.box:not(:has(>.sheet5)){padding:12px 10px}
+/* sheet, Combat i Items: svaki dio je svoja ploča, bez okvira oko svih */
+.clean #view>.box:has(>.sheet5){padding:0;border:0;background:none}
+.clean .sheet5 :is(.part,.hp,.abi,.cell),.clean .ch,.clean .pwrap{border-color:var(--edge)}
+.clean .sheet5 .part{border-radius:18px;box-shadow:var(--lift)}
+.clean .sheet5 .vital .shield{border-color:var(--acc)}
+/* mirnija sporedna dugmad; glavno ostaje puno */
+.clean button:not(.p,.paper *){border-color:var(--line)}
+.clean :is(.trash,.link,.mark,.die,.lvundo,.modes button:not([aria-pressed=true])){border-color:transparent}
+/* otvoren folder ili bilješka: boja i crtica kao na izabranom tabu */
+.clean :is(.folder,.note){position:relative;border-radius:12px}
+.clean :is(.folder,.note)[open]>summary{color:var(--acc)}
+.clean :is(.folder,.note)[open]>summary button{color:var(--ink)}
+.clean :is(.folder,.note)[open]::before{content:"";position:absolute;top:-1px;left:50%;width:56px;margin-left:-28px;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+.clean .folder.bigbad[open]::before{display:none}
+/* izbor vrste u Compendiumu je mala traka s tabovima */
+.clean .cxkinds,.mobile.clean .cxkinds{gap:4px;padding:5px;background:var(--card);border:1px solid var(--edge);border-radius:14px}
+.clean .cxkinds button.cxk,.clean .cxkinds button{position:relative;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:400}
+.clean .cxkinds button:hover{background:var(--hover);color:var(--ink)}
+.clean .cxkinds button[aria-pressed=true]{background:var(--sheet);color:var(--acc);font-weight:700}
+.clean .cxkinds button[aria-pressed=true]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+/* naslov foldera i bilješke: strelica, tekst i dugme u istoj visini */
+:is(.folder,.note)>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;list-style:none}:is(.folder,.note)>summary::-webkit-details-marker{display:none}
+:is(.folder,.note)>summary::before{content:"";flex:none;width:0;height:0;border:solid transparent;border-width:6px 0 6px 9px;border-left-color:currentColor}:is(.folder,.note)[open]>summary::before{transform:rotate(90deg)}
+:is(.folder,.note)>summary::after{display:none}
+.note>summary span,.mobile .note>summary span{flex:1;min-width:0;max-width:none}
+.clean :is(.folder,.note)>summary button,.mobile.clean :is(.folder,.note)>summary button{float:none;flex:none;margin:0 0 0 auto;min-height:34px;padding:2px 12px}
+/* na telefonu dva dugmeta u jednom redu */
+.mobile #app #view .row.duo{display:grid;grid-template-columns:1fr 1fr}
+/* veza s drugom stranicom i nalog: samo na početnom ekranu */
+#app:not([data-tab=Characters],[data-tab=Campaigns]) :is(#swap,#out){display:none}

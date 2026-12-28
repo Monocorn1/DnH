@@ -49,9 +49,9 @@ async function openCamp(c){
   if(!await open_(user)){ const why=$("#msg").textContent; showCamps(); say(why); return false; }
   at(c.id); scrollTo(0,0); if(CLOUD){ loadPeople(); loadBrew(); } return true;
 }
-tabList = () => camp ? ["Campaigns", ...Object.keys(views).filter(t=>t!="Campaigns" && t!="Users"), ...(isAdmin ? ["Users"] : [])] : [];
+tabList = () => camp ? ["Campaigns", ...Object.keys(views).filter(t=>!["Campaigns","Users","Options"].includes(t)), ...(isAdmin ? ["Users"] : []), "Options"] : ["Campaigns","Options"];
 tabNote = () => camp?.name||"";
-beforeRender = () => { if(!camp) tab="Campaigns"; $("#camp").textContent=camp?.name||""; };
+beforeRender = () => { if(!camp && tab!="Options") tab="Campaigns"; $("#camp").textContent=camp?.name||""; };
 
 // izlaz iz kampanje tek kad je sve sačuvano; tekst bilješke koji nije sačuvan prvo pita
 const unsaved = () => [["notes",D.notes],["sessions",D.sessions]].flatMap(([,l])=>l.filter(n=>pend.has(n) && pend.get(n)!==(n.notes??"")));

@@ -1,34 +1,34 @@
 /* likovi igrača u DM aplikaciji */
-#party h3{margin:14px 0 6px;font-size:18px}#party .pnone{margin:0;color:var(--muted,var(--ink))}
+#party h3{margin:14px 0 6px;font-size:calc(18px*var(--fs))}#party .pnone{margin:0;color:var(--muted,var(--ink))}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
 .clean .pcard,.mobile.clean #app .plist .pcard{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-weight:400}.clean .pcard:hover{border-color:var(--acc)}
 .pcard.down{border-color:#d9694f}
-.pface{flex:none;display:grid;place-items:center;width:48px;height:48px;border:2px solid var(--acc);border-radius:50%;background:var(--sheet);color:var(--acc);font-size:22px;font-weight:700}
-.ptext{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}.ptext b{font-size:18px}.ptext span{font-size:15px;color:var(--muted,var(--ink))}
+.pface{flex:none;display:grid;place-items:center;width:48px;height:48px;border:2px solid var(--acc);border-radius:50%;background:var(--sheet);color:var(--acc);font-size:calc(22px*var(--fs));font-weight:700}
+.ptext{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}.ptext b{font-size:calc(18px*var(--fs))}.ptext span{font-size:calc(15px*var(--fs));color:var(--muted,var(--ink))}
 .pcard progress,.php progress{width:100%;height:9px;margin-top:4px;accent-color:var(--acc)}
 dialog.party,.mobile dialog.party[aria-label]{width:min(680px,96vw);max-height:92dvh;overflow:auto;padding:18px 18px 0}
 .party h2{margin:0}.party .psub{margin:2px 0 10px;color:var(--muted,var(--ink))}
-.php{display:grid;gap:2px;margin-bottom:10px}.php b{font-size:20px}
-.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px}.pgrid div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:center}.pgrid b{font-size:20px;overflow-wrap:anywhere}.pgrid span{font-size:12px;line-height:1.2;color:var(--muted,var(--ink))}
+.php{display:grid;gap:2px;margin-bottom:10px}.php b{font-size:calc(20px*var(--fs))}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px}.pgrid div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:center}.pgrid b{font-size:calc(20px*var(--fs));overflow-wrap:anywhere}.pgrid span{font-size:calc(12px*var(--fs));line-height:1.2;color:var(--muted,var(--ink))}
 @media(max-width:560px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.party details{margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.party details[open]{padding-bottom:10px}.party summary{padding:11px 0;cursor:pointer;font-weight:700;font-size:17px}
+.party details{margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.party details[open]{padding-bottom:10px}.party summary{padding:11px 0;cursor:pointer;font-weight:700;font-size:calc(17px*var(--fs))}
 .party details p{margin:4px 0}.prow{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent)}.prow span,.party i{color:var(--muted,var(--ink));font-style:normal}
-.ptx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.pdim{opacity:.55}.pslots{display:flex;flex-wrap:wrap;gap:4px 16px}
+.ptx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px*var(--fs))}.pdim{opacity:.55}.pslots{display:flex;flex-wrap:wrap;gap:4px 16px}
 .pcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px;margin-bottom:8px}.pcols span{display:flex;justify-content:space-between}.pcols .prof,.pcols .expert{color:var(--acc)}.pcols .expert::after{content:" ★"}
 .pend{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -18px;padding:10px 18px;background:var(--sheet);border-top:1px solid var(--line)}
 .phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.phead h2{margin:0}#pmsg:empty{display:none}
 .pwrap{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pwrap:has(.down){border-color:#d9694f}
 .clean .pwrap .pcard,.mobile.clean #app .plist .pcard{border:0;background:none}
-.pacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}.clean .pacts button{min-height:42px;padding:0 6px;font-size:15px}
+.pacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}.clean .pacts button{min-height:42px;padding:0 6px;font-size:calc(15px*var(--fs))}
 .clean .pacts [aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--hover)}.clean .pacts [aria-pressed=false]{color:var(--muted);font-weight:400}.pacts button:disabled{opacity:.6;cursor:default}
-.poff{justify-content:flex-start;margin-top:10px}#swap,.chlist+.two{margin-top:4px}
-.pacts .pdel{grid-column:1/-1}
+.poff{justify-content:flex-start;margin-top:10px}#swap,.chlist+.two{margin-top:4px}#party .plist,.poff+.plist{margin-top:10px}
+.pwrap{position:relative}.clean .pwrap .trash{top:8px;right:8px;width:36px;height:36px;padding:7px}.clean .pwrap:has(>.trash) .pcard,.mobile.clean #app .plist .pwrap:has(>.trash) .pcard{padding-right:52px}
 .fl{display:flex;flex-direction:column;gap:3px;min-width:0}
 .fl span{padding-left:4px}
 dialog.wbox{width:min(440px,94vw);max-height:92dvh;overflow:auto}.wbox h2{margin:0 0 12px}
-.wbox :is(input,textarea){width:100%;margin:0;font-size:16px}.wbox textarea{min-height:90px}.wbox span{font-size:13px;color:var(--muted,var(--ink))}
+.wbox :is(input,textarea){width:100%;margin:0;font-size:max(16px,calc(16px*var(--fs)))}.wbox textarea{min-height:90px}.wbox span{font-size:calc(13px*var(--fs));color:var(--muted,var(--ink))}
 .wend{display:flex;gap:8px;margin-top:14px}.clean .wend button{flex:1;min-height:46px;padding:0 6px}
-.wbox .fl select{width:100%;margin:0;font-size:16px}
+.wbox .fl select{width:100%;margin:0;font-size:max(16px,calc(16px*var(--fs)))}
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}.w-name,.w-fx{grid-column:1/-1}
 .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.clean .wbox .chk input{width:22px;height:22px;accent-color:var(--acc)}
 .werr:empty{display:none}

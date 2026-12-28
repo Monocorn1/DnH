@@ -3,14 +3,14 @@
 **Dungeons and Helpers** is a helper app for Dungeons & Dragons Dungeon Masters (DMs).
 It keeps sessions, notes, players, NPCs, encounters and dice rolls in one place.
 
-Version: **0.0.5**
+Version: **0.0.6**
 
 Rules: **D&D 5e, 2024 edition**. Monsters from the 2014 rules can still be picked in the Monster list.
 
 ## Features
 
 - **Campaigns**: run several side by side, each with its own sessions, notes, NPCs, monsters, battle and players
-- **Sessions and Notes** with `@name` links to NPCs; notes can go in folders
+- **Sessions and Notes** with `@name` links to NPCs and players' characters; notes can go in folders
 - **Players**: your players' characters, live through accounts or imported from files; add the party to a battle with one tap
 - **Player page**: several characters each with a sheet, combat, spells and slots, items, notes and the NPCs they have met
 - **NPCs** in folders, including a permanent BigBad folder
@@ -19,7 +19,8 @@ Rules: **D&D 5e, 2024 edition**. Monsters from the 2014 rules can still be picke
 - **Encounters** with your own monsters, HP tracking and a turn order sorted by initiative
 - **Compendium** to look up spells, items and conditions (needs internet), and to add custom items and spells that your players can find
 - **Dice** from d4 to d20 with a 3D roll animation
-- Warm, rustic theme with a calligraphic font; desktop and mobile layout
+- **Options** on both pages: text size, three fonts and four color themes, saved per device
+- Desktop and mobile layout
 
 ## Run it
 
@@ -49,13 +50,18 @@ css/mobile.css    phone layout
 css/statblock.css monster stat block
 css/desktop.css   wide desktop layout
 css/sheet.css     character sheet, phone first
+css/panels.css    panels inside the tabs, matching the tab bar
+css/options.css   Options tab
 js/config.js      address used in invite links; no server details
 js/core.js        helpers and saving
 js/templates.js   dialogs and cards
 js/statblock.js   monster stat block and editor
 js/dice.js        3D dice
 js/views.js       tabs and rendering
-js/mentions.js    @name links to NPCs
+js/mentions.js    @name links to NPCs and characters
+js/mates.js       the other characters in a player's campaign
+js/look.js        applies the saved text size, font and theme
+js/options.js     Options tab
 js/bestiary.js    monster list (Open5e)
 js/actions.js     button and form actions
 js/dragdrop.js    drag and drop
@@ -99,7 +105,8 @@ players log in from their own devices and the DM sees their characters live.
    still approve every player, separately for each campaign.
 
 Coming from 0.0.3? Run `supabase/upgrade-0.0.4.sql` once instead of `setup.sql`. Your existing data and players become
-the first campaign when you log in.
+the first campaign when you log in. Coming from 0.0.4 or 0.0.5, or right after that upgrade, run
+`supabase/upgrade-0.0.6.sql` once so players can link each other.
 
 Nobody can register without an invite; the database enforces it. Never use a secret key in the app, and never
 commit a server address or key to this repository.

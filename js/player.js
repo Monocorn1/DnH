@@ -1,4 +1,5 @@
 // stranica za igrače: ista jezgra kao kod DM-a, ali svoji tabovi i više likova
+BAR = ["Character sheet","Combat","Items"];
 const notesView = views.Notes;
 for(const k in views) delete views[k];
 Object.assign(views, {Characters:charsView, "Character sheet":sheetView, Combat:combatView, Items:itemsView, Notes:notesView, NPCs:peopleView});
@@ -16,12 +17,12 @@ pack = () => { keepCur(); return {chars:D.chars}; };
 const place = v => { try{ if(v===undefined) return JSON.parse(sessionStorage.getItem(STORE+"-open")); sessionStorage.setItem(STORE+"-open", JSON.stringify(v)); }catch{ return null; } };
 function useChar(c){
   keepCur(); cur=c; D.sheet=c ? c.sheet : undefined; Object.assign(D, ownOf(c));
-  openedParts.clear(); draft=null;
+  openedParts.clear(); draft=null; mates=[]; loadMates();
 }
 function openChar(c){ useChar(c); tab="Character sheet"; render(); scrollTo(0,0); }
-tabList = () => cur ? Object.keys(views) : [];
+tabList = () => cur ? Object.keys(views) : ["Characters","Options"];
 tabNote = () => cur ? sheet().name||"" : "";
-beforeRender = () => { if(tab=="Characters") useChar(null); else if(!cur) tab="Characters"; place(cur ? {id:cur.id, tab} : null); };
+beforeRender = () => { if(tab=="Characters") useChar(null); else if(!cur && tab!="Options") tab="Characters"; place(cur ? {id:cur.id, tab} : null); };
 
 // kampanje u kojima igrač jeste ili čeka odobrenje; bez naloga ih nema
 let mine=[];

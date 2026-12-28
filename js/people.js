@@ -13,6 +13,6 @@ const metForm = i => { const x=draft.item, pick=(k,l,label)=>`<label class="fl">
   <label class="fl w-fx">${area("npcs",i,"Who they are, what they want, what they promised…")}<span>Notes</span></label></div>${foot("npcs")}</dialog>`; };
 function peopleView(){
   const known=new Set(D.npcFolders.map(f=>f.id)), all=metFolder("npc-unassigned","Unassigned",x=>!known.has(x.folder));
-  return `<div class="box mbox"><div class="row"><button class="p" data-a="newN">New NPC</button><button data-a="newNF">New folder</button></div>${D.npcs.length||D.npcFolders.length ? all+D.npcFolders.map((f,k)=>metFolder(f.id,f.name||"Folder",x=>x.folder===f.id,`<button data-a="openFolder" data-i="${k}">Edit folder</button>`)).join("") : `<p>No NPCs yet. Add the people your character meets. Only you can see this list.</p>`}</div>`
+  return `<div class="box mbox"><div class="row duo"><button class="p" data-a="newN">New NPC</button><button data-a="newNF">New folder</button></div>${D.npcs.length||D.npcFolders.length ? all+D.npcFolders.map((f,k)=>metFolder(f.id,f.name||"Folder",x=>x.folder===f.id,`<button data-a="openFolder" data-i="${k}">Edit folder</button>`)).join("") : `<p>No NPCs yet. Add the people your character meets. Only you can see this list.</p>`}</div>`
     + (draft?.l=="npcs" ? metForm("new") : "") + (draft?.l=="npcFolders" ? fView("npcFolders") : "");
 }

@@ -1,5 +1,5 @@
 // instalirana aplikacija se otvara i bez interneta; s internetom uvijek uzima najnoviju verziju
-const CACHE="dnh-1", PAGES=["index.html","player.html"], FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+const CACHE="dnh-2", PAGES=["index.html","player.html"], FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 const clean = url => { const u=new URL(url); u.search=""; u.hash=""; if(u.pathname.endsWith("/")) u.pathname+="index.html"; return u.href; };
 const keep = async (key,res) => { if(res.ok || res.type=="opaque") await (await caches.open(CACHE)).put(key,res.clone()); return res; };
 // browser inače drži skripte u memoriji nekoliko minuta, pa bi nova stranica dobila staru skriptu
