@@ -3,7 +3,7 @@
 **Dungeons and Helpers** is a helper app for Dungeons & Dragons Dungeon Masters (DMs).
 It keeps sessions, notes, players, NPCs, encounters and dice rolls in one place.
 
-Version: **0.0.6**
+Version: **0.0.6.1**
 
 Rules: **D&D 5e, 2024 edition**. Monsters from the 2014 rules can still be picked in the Monster list.
 

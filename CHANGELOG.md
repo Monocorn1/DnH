@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.6.1 - 2026-12-29
+
+- On phones and tablets, Enter in notes and other multi-line fields starts a new line; use the Save button to save. On computers nothing changes
+
 ## 0.0.6 - 2026-12-28
 
 - Options tab on both pages: text size from 80% to 170%, three fonts (Fantasy, Book, Fountain pen) and four themes (Tavern, Red wine, Old forest, Night watch), saved per device

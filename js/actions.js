@@ -88,7 +88,8 @@ document.addEventListener("click", e => {
 document.addEventListener("cancel", e => { if(e.target.tagName=="DIALOG" && !e.target.matches(".wbox,.ask,.party")){ e.preventDefault(); escDraft(); } }, true);
 document.addEventListener("toggle", e => { if(draft && e.target.classList.contains("bs")) draft[e.target.classList.contains("nt")?"openN":"open"]=e.target.open; }, true);
 document.addEventListener("toggle", e => { const n=D[e.target.dataset?.l]?.[e.target.dataset?.n]; if(n) e.target.open ? opened.add(n) : opened.delete(n); }, true);
-// Enter = save, Shift+Enter = new line, Esc = discard
+// Enter = save, Shift+Enter = new line, Esc = discard; na telefonu i tabletu Enter u velikom polju uvijek ide u novi red
+const TOUCH = matchMedia("(pointer:coarse)");
 document.addEventListener("keydown", e => {
   const el=e.target, dlg=el.closest?.("dialog"), note=el.dataset?.note;
   if(e.isComposing || (!dlg && note===undefined)) return;
@@ -96,7 +97,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if(dlg) escDraft();
     else { pend.delete(D[el.dataset.l][note]); render(); $(`[data-note="${note}"]`).focus(); }
-  } else if(e.key=="Enter" && !e.shiftKey && el.matches("textarea, input:not([type=file])") && el.id!="vnew" && !el.matches(".edit textarea, .npcf textarea")){
+  } else if(e.key=="Enter" && !e.shiftKey && el.matches("textarea, input:not([type=file])") && el.id!="vnew" && !el.matches(".edit textarea, .npcf textarea") && !(TOUCH.matches && el.matches("textarea"))){
     e.preventDefault();
     if(dlg) dlg.querySelector('[data-a="addDraft"]').click();
     else { $(`[data-a="saveNote"][data-i="${note}"]`).click(); $(`[data-note="${note}"]`).focus(); }
